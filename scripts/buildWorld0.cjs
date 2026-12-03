@@ -624,357 +624,1021 @@ const THEMATIC_MODULES = [
 ];
 
 // ============================================================================
-// MÓDULOS EXCLUSIVOS DE PRONOMES (1 A CADA 3 DE VOCABULÁRIO)
-// Explicações 100% didáticas, claras, objetivas e sem linguagem infantilizada!
+// MÓDULOS EXCLUSIVOS DE PRONOMES (1 A CADA 3 DE VOCABULÁRIO = 8 MÓDULOS)
+// Cada módulo trabalha 1 família de pronomes com CARDS VISUAIS DE EXEMPLO!
+// Ex.: Pronomes Pessoais -> foto de um homem/garoto e pede para identificar qual pronome usar ("He"),
+// foto de uma mulher/garota ("She"), cachorro/objeto ("It"), família ("We"), grupo ("They"), etc.
 // ============================================================================
 
+function photoUrl(query) {
+  return `https://tse1.mm.bing.net/th?q=${encodeURIComponent(query)}&w=600&h=600&c=7&rs=1&p=0`;
+}
+
+function pCard(
+  answer,
+  options,
+  prompt,
+  visualCaption,
+  translationPt,
+  simplePronunciation,
+  phonetic,
+  exampleEn,
+  examplePt,
+  emoji,
+  imageQuery
+) {
+  return {
+    answer,
+    options,
+    prompt,
+    visualCaption,
+    translationPt,
+    simplePronunciation,
+    phonetic,
+    exampleEn,
+    examplePt,
+    emoji,
+    visualImageUrl: photoUrl(imageQuery),
+  };
+}
+
 const PRONOUN_MODULE_1 = {
-  title: 'Lição de Pronomes I • Pessoais & De Tratamento',
-  subtitle: 'Módulo de Pronomes 1/8 (Após 3 de Vocabulário) • Explicação Didática + Pares Associativos',
-  pedagogicalObjective: 'Dominar os Pronomes Pessoais (I, You, He, She, It, We, You, They) e os Pronomes de Tratamento (Mr., Mrs., Miss, Ms., Sir, Ma\'am) com explicação didática e clara da professora.',
+  pronounThemeKey: 'pessoais',
+  teacherAudioPt: '/audio/teacher/pronoun_1.wav',
+  conceptTitle: '1º • Pronomes Pessoais (I, You, He, She, It, We, They)',
+  conceptHeader:
+    'Os Pronomes Pessoais indicam quem realiza a ação na frase, substituindo o nome. No singular usamos: "I" (Eu), "You" (Você), "He" (Ele — homem/garoto), "She" (Ela — mulher/garota) e "It" (1 animal, objeto ou lugar). No plural: "We" (Nós), "You" (Vocês) e "They" (Eles/Elas).',
+  title: 'Lição de Pronomes I • Pronomes Pessoais',
+  subtitle: 'Módulo de Pronomes 1/8 • Cards Visuais: I, You, He, She, It, We, They',
+  pedagogicalObjective:
+    'Identificar visualmente o Pronome Pessoal correto em inglês (I, You, He, She, It, We, They) a partir de cards ilustrados com pessoas, objetos e grupos.',
   icon: 'star',
   type: 'chest',
   theory: [
     'Lição Exclusiva de Pronomes (intercalada a cada 3 módulos de vocabulário).',
-    '1ª Parte — Pronomes Pessoais (Subject Pronouns): indicam quem realiza a ação na frase, substituindo o nome (I, You, He, She, It, We, You, They).',
-    '2ª Parte — Pronomes de Tratamento: usados para demonstrar respeito, cortesia ou formalidade (Mr., Mrs., Miss, Ms., Sir, Ma\'am, Dr., Prof.).'
+    'Pronomes Pessoais (Subject Pronouns): observe cada card de exemplo (um homem/garoto, uma mulher/garota, um objeto/animal, um grupo) e identifique qual pronome pessoal devemos usar em inglês.',
+    'A explicação da professora toca uma única vez no início do tema — e você pode clicar em "Ouvir Professora" sempre que quiser revisar.'
   ],
-  boards: [
-    {
-      conceptTitle: '1º • Pronomes Pessoais do Singular (I, You, He, She)',
-      conceptHeader: 'Os Pronomes Pessoais indicam quem realiza a ação na frase, substituindo o nome da pessoa. No singular usamos: "I" (Eu), "You" (Você), "He" (Ele — para homem ou menino) e "She" (Ela — para mulher ou menina).',
-      teacherAudioPt: '/audio/teacher/pronoun_1.wav',
-      prompt: '🤝 Conecte cada Pronome Pessoal em inglês ao seu significado em português:',
-      explanation: 'Pronomes Pessoais do Singular: I (Eu), You (Você), He (Ele), She (Ela).',
-      pairs: [
-        { id: 'p1', en: 'I ("ái")', emoji: '🙋', phonetic: '/aɪ/', pt: 'Eu (1ª pessoa do singular)', tipPt: 'Correto! "I" ("ái") significa "Eu" e sempre é escrito com letra maiúscula em inglês.' },
-        { id: 'p2', en: 'You ("iú")', emoji: '👉', phonetic: '/juː/', pt: 'Você (2ª pessoa do singular)', tipPt: 'Exato! "You" ("iú") significa "Você".' },
-        { id: 'p3', en: 'He ("rí")', emoji: '👨', phonetic: '/hiː/', pt: 'Ele (usado para pessoas do sexo masculino)', tipPt: 'Perfeito! "He" ("rí") é usado para "Ele".' },
-        { id: 'p4', en: 'She ("xí")', emoji: '👩', phonetic: '/ʃiː/', pt: 'Ela (usado para pessoas do sexo feminino)', tipPt: 'Muito bem! "She" ("xí") é usado para "Ela".' },
-      ],
-    },
-    {
-      conceptTitle: '1º • Pronomes Pessoais: Neutro e Plural (It, We, You, They)',
-      conceptHeader: 'Para nos referirmos a um único objeto, lugar ou animal, usamos o pronome neutro "It" (Ele/Ela). No plural usamos: "We" (Nós), "You" (Vocês) e "They" (Eles/Elas — válido para pessoas, animais e objetos).',
-      teacherAudioPt: '/audio/teacher/pronoun_1.wav',
-      prompt: '🤝 Associe os Pronomes Pessoais "It, We, You, They" aos seus pares:',
-      explanation: 'It (neutro singular para objeto/lugar/animal), We (Nós), You (Vocês), They (Eles/Elas).',
-      pairs: [
-        { id: 'p5', en: 'It ("ít")', emoji: '🏠', phonetic: '/ɪt/', pt: 'Ele / Ela (neutro: para 1 objeto, lugar ou animal)', tipPt: 'Correto! "It" substitui o nome de um objeto, animal ou lugar no singular.' },
-        { id: 'p6', en: 'We ("uí")', emoji: '👥', phonetic: '/wiː/', pt: 'Nós (1ª pessoa do plural: eu + outra pessoa)', tipPt: 'Muito bem! "We" ("uí") significa "Nós".' },
-        { id: 'p7', en: 'You ("iú" - plural)', emoji: '👫', phonetic: '/juː/', pt: 'Vocês (2ª pessoa do plural)', tipPt: 'Exato! "You" tem a mesma forma para "Você" (singular) e "Vocês" (plural).' },
-        { id: 'p8', en: 'They ("dêi")', emoji: '👨‍👩‍👧‍👦', phonetic: '/ðeɪ/', pt: 'Eles / Elas (plural para pessoas, animais ou coisas)', tipPt: 'Perfeito! "They" ("dêi") é o plural de He, She e também de It.' },
-      ],
-    },
-    {
-      conceptTitle: '2º • Pronomes de Tratamento com Sobrenome (Mr., Mrs., Miss, Ms.)',
-      conceptHeader: 'Os Pronomes de Tratamento demonstram respeito e cortesia. Antes do nome ou sobrenome usamos: "Mr." (Senhor), "Mrs." (Senhora — mulher casada), "Miss" (Senhorita — mulher solteira) e "Ms." (Senhora ou Senhorita — neutro para qualquer mulher).',
-      teacherAudioPt: '/audio/teacher/pronoun_2.wav',
-      prompt: '🤝 Conecte cada Pronome de Tratamento ao seu uso correto:',
-      explanation: 'Mr. (Senhor), Mrs. (Senhora - casada), Miss (Senhorita - solteira), Ms. (Senhora/Senhorita - uso profissional geral).',
-      pairs: [
-        { id: 't1', en: 'Mr. ("mís-ter")', emoji: '👨', phonetic: '/ˈmɪs.tər/', pt: 'Senhor (usado antes do nome ou sobrenome)', tipPt: 'Correto! Exemplo: "Mr. Smith" (Senhor Smith).' },
-        { id: 't2', en: 'Mrs. ("mí-siz")', emoji: '👩', phonetic: '/ˈmɪs.ɪz/', pt: 'Senhora (usado antes do sobrenome de mulher casada)', tipPt: 'Exato! "Mrs." refere-se a uma mulher casada.' },
-        { id: 't3', en: 'Miss ("mís")', emoji: '👩‍🏫', phonetic: '/mɪs/', pt: 'Senhorita (mulher solteira ou tratamento escolar)', tipPt: 'Perfeito! "Miss" é usado para mulheres solteiras ou professoras.' },
-        { id: 't4', en: 'Ms. ("míz")', emoji: '👩‍💼', phonetic: '/mɪz/', pt: 'Senhora / Senhorita (formal para qualquer mulher)', tipPt: 'Excelente! "Ms." é muito usado no ambiente profissional pois independe do estado civil.' },
-      ],
-    },
-    {
-      conceptTitle: '2º • Pronomes de Tratamento Direto e Títulos (Sir, Ma\'am, Dr., Prof.)',
-      conceptHeader: 'Quando falamos diretamente com alguém de forma respeitosa sem citar o nome da pessoa, usamos "Sir" (Senhor) e "Ma\'am" (Senhora). Para títulos profissionais ou acadêmicos antes do nome, usamos "Dr." (Doutor/Médico) e "Prof." (Professor universitário).',
-      teacherAudioPt: '/audio/teacher/pronoun_2.wav',
-      prompt: '🤝 Ligue cada Pronome de Tratamento direto ou título ao seu significado:',
-      explanation: 'Sir (Senhor - sem nome), Ma\'am (Senhora - sem nome), Dr. (Doutor/Doutora), Prof. (Professor/Professora).',
-      pairs: [
-        { id: 't5', en: 'Sir ("sâr")', emoji: '🎩', phonetic: '/sɜːr/', pt: 'Senhor (tratamento direto sem dizer o nome)', tipPt: 'Correto! Exemplo: "Excuse me, Sir" (Com licença, Senhor).' },
-        { id: 't6', en: 'Ma\'am ("mém")', emoji: '🌸', phonetic: '/mæm/', pt: 'Senhora (tratamento direto sem dizer o nome)', tipPt: 'Muito bem! Exemplo: "Thank you, Ma\'am" (Obrigado, Senhora).' },
-        { id: 't7', en: 'Dr. ("dók-tor")', emoji: '🩺', phonetic: '/ˈdɑːk.tər/', pt: 'Doutor(a) / Médico(a)', tipPt: 'Exato! Usado antes do nome de médicos ou doutores.' },
-        { id: 't8', en: 'Prof. ("pro-fé-sor")', emoji: '🎓', phonetic: '/prəˈfes.ər/', pt: 'Professor(a) (título acadêmico)', tipPt: 'Excelente! Você concluiu o estudo de Pronomes Pessoais e de Tratamento.' },
-      ],
-    },
+  cards: [
+    pCard(
+      'He',
+      ['He', 'She', 'It', 'We'],
+      'Olhe a imagem abaixo. Qual pronome pessoal usamos para um homem ou garoto?',
+      'Homem / Garoto (Ele)',
+      'Ele (para homem ou garoto)',
+      'rí',
+      '/hiː/',
+      'He is a happy boy.',
+      'Ele é um garoto feliz.',
+      '👦',
+      'smiling young man boy portrait closeup real photo'
+    ),
+    pCard(
+      'She',
+      ['She', 'He', 'They', 'I'],
+      'Olhe a imagem abaixo. Qual pronome pessoal usamos para uma mulher ou garota?',
+      'Mulher / Garota (Ela)',
+      'Ela (para mulher ou garota)',
+      'xí',
+      '/ʃiː/',
+      'She is a kind woman.',
+      'Ela é uma mulher gentil.',
+      '👩',
+      'smiling woman girl portrait closeup real photo'
+    ),
+    pCard(
+      'I',
+      ['I', 'You', 'He', 'We'],
+      'Qual pronome pessoal você usa para falar de si mesmo (apontando para si)?',
+      'Falando de mim mesmo (Eu)',
+      'Eu (1ª pessoa do singular)',
+      'ái',
+      '/aɪ/',
+      'I am at home.',
+      'Eu estou em casa.',
+      '🙋',
+      'person pointing to themselves smiling portrait real photo'
+    ),
+    pCard(
+      'You',
+      ['You', 'I', 'She', 'They'],
+      'Quando você conversa diretamente com outra pessoa, qual pronome usa para ela?',
+      'Falando diretamente com Você',
+      'Você / Vocês',
+      'iú',
+      '/juː/',
+      'You are my friend.',
+      'Você é meu amigo.',
+      '👉',
+      'friendly person pointing at viewer talking smiling real photo'
+    ),
+    pCard(
+      'It',
+      ['It', 'He', 'She', 'They'],
+      'Qual pronome pessoal usamos para 1 animal ou 1 objeto no singular?',
+      '1 Animal (cachorro) — singular neutro',
+      'Ele / Ela (para 1 animal, objeto ou lugar)',
+      'ít',
+      '/ɪt/',
+      'It is a friendly dog.',
+      'Ele (o cachorro) é um cachorro amigável.',
+      '🐶',
+      'cute golden retriever dog sitting looking at camera real photo'
+    ),
+    pCard(
+      'We',
+      ['We', 'They', 'You', 'I'],
+      'Quando você faz parte do grupo (eu + minha família ou amigos), qual pronome usamos?',
+      'Eu + outras pessoas juntas (Nós)',
+      'Nós (1ª pessoa do plural)',
+      'uí',
+      '/wiː/',
+      'We live in this house.',
+      'Nós moramos nesta casa.',
+      '👨‍👩‍👧',
+      'happy family parents and child hugging smiling together real photo'
+    ),
+    pCard(
+      'They',
+      ['They', 'We', 'He', 'It'],
+      'Olhe este grupo de pessoas caminhando. Qual pronome usamos para falar deles/delas?',
+      'Grupo de pessoas (Eles / Elas)',
+      'Eles / Elas (plural para pessoas, animais ou coisas)',
+      'dêi',
+      '/ðeɪ/',
+      'They are walking to school.',
+      'Eles estão caminhando para a escola.',
+      '👥',
+      'group of friends walking together outdoors smiling real photo'
+    ),
+    pCard(
+      'It',
+      ['It', 'They', 'He', 'We'],
+      'Olhe este objeto (uma casa). Qual pronome pessoal usamos para 1 objeto ou lugar?',
+      '1 Objeto / Lugar (A casa)',
+      'Ele / Ela (neutro para 1 objeto ou lugar)',
+      'ít',
+      '/ɪt/',
+      'It is a beautiful house.',
+      'Ela (a casa) é uma casa bonita.',
+      '🏠',
+      'modern family house exterior sunny day real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_2 = {
-  title: 'Lição de Pronomes II • Possessivos & Demonstrativos',
-  subtitle: 'Módulo de Pronomes 2/8 (Após 6 de Vocabulário) • Explicação Didática + Pares Associativos',
-  pedagogicalObjective: 'Dominar os Pronomes Possessivos (My, Your, His, Her, Our, Their, Mine, Yours) e os Pronomes Demonstrativos (This, That, These, Those).',
+  pronounThemeKey: 'tratamento',
+  teacherAudioPt: '/audio/teacher/pronoun_2.wav',
+  conceptTitle: '2º • Pronomes de Tratamento (Mr., Mrs., Miss, Ms., Sir, Ma\'am, Dr., Prof.)',
+  conceptHeader:
+    'Os Pronomes de Tratamento demonstram respeito e cortesia. Antes do nome usamos: "Mr." (Senhor), "Mrs." (Senhora casada), "Miss" (Senhorita / professora) e "Ms." (formal para qualquer mulher). Sem dizer o nome, usamos "Sir" (Senhor) e "Ma\'am" (Senhora). Para títulos profissionais: "Dr." e "Prof.".',
+  title: 'Lição de Pronomes II • Pronomes de Tratamento',
+  subtitle: 'Módulo de Pronomes 2/8 • Cards Visuais: Mr., Mrs., Miss, Ms., Sir, Ma\'am, Dr., Prof.',
+  pedagogicalObjective:
+    'Identificar visualmente o Pronome de Tratamento adequado em situações sociais e profissionais.',
   icon: 'star',
   type: 'chest',
   theory: [
     '2ª Lição Exclusiva de Pronomes (após 6 módulos de vocabulário).',
-    '3ª Parte — Pronomes Possessivos: indicam a quem pertence um objeto, pessoa ou lugar (My, Your, His, Her, Our, Their, Mine, Yours).',
-    '4ª Parte — Pronomes Demonstrativos: indicam se algo está perto ou longe de quem fala, no singular ou no plural (This, That, These, Those).'
+    'Pronomes de Tratamento: observe cada card de exemplo e selecione a forma respeitosa correta em inglês (Mr., Mrs., Miss, Ms., Sir, Ma\'am, Dr., Prof.).'
   ],
-  boards: [
-    {
-      conceptTitle: '3º • Pronomes Possessivos Antes do Substantivo (My, Your, His, Her)',
-      conceptHeader: 'Os Pronomes Possessivos Adjetivos vêm sempre antes do substantivo para indicar posse: "My" (Meu/Minha), "Your" (Seu/Sua), "His" (Dele — quando o dono é masculino) e "Her" (Dela — quando a dona é feminina).',
-      teacherAudioPt: '/audio/teacher/pronoun_3.wav',
-      prompt: '🤝 Conecte cada Pronome Possessivo ao seu equivalente em português:',
-      explanation: 'My (Meu/Minha), Your (Seu/Sua), His (Dele), Her (Dela).',
-      pairs: [
-        { id: 'pos1', en: 'My ("mái")', emoji: '🔑', phonetic: '/maɪ/', pt: 'Meu / Minha / Meus / Minhas (ex: My house)', tipPt: 'Correto! "My" serve tanto para singular quanto para plural em português.' },
-        { id: 'pos2', en: 'Your ("iór")', emoji: '📘', phonetic: '/jʊr/', pt: 'Seu / Sua / Seus / Suas (ex: Your book)', tipPt: 'Exato! "Your" indica que algo pertence a você ou a vocês.' },
-        { id: 'pos3', en: 'His ("ríz")', emoji: '👨', phonetic: '/hɪz/', pt: 'Dele (ex: His car = O carro dele)', tipPt: 'Perfeito! "His" é usado quando o possuidor é um homem ou menino.' },
-        { id: 'pos4', en: 'Her ("râr")', emoji: '👩', phonetic: '/hɜːr/', pt: 'Dela (ex: Her dress = O vestido dela)', tipPt: 'Muito bem! "Her" é usado quando a possuidora é uma mulher ou menina.' },
-      ],
-    },
-    {
-      conceptTitle: '3º • Pronomes Possessivos: Plural e Fim de Frase (Our, Their, Mine, Yours)',
-      conceptHeader: 'Para posse coletiva antes do substantivo usamos "Our" (Nosso/Nossa) e "Their" (Deles/Delas). Já quando o pronome vem no final da frase, sem repetir o substantivo, usamos as formas substantivas "Mine" (o meu/a minha) e "Yours" (o seu/a sua).',
-      teacherAudioPt: '/audio/teacher/pronoun_3.wav',
-      prompt: '🤝 Associe os Pronomes Possessivos "Our, Their, Mine, Yours" aos seus pares:',
-      explanation: 'Our (Nosso/Nossa), Their (Deles/Delas), Mine (O meu/A minha - final de frase), Yours (O seu/A sua - final de frase).',
-      pairs: [
-        { id: 'pos5', en: 'Our ("áu-er")', emoji: '🏡', phonetic: '/aʊər/', pt: 'Nosso / Nossa (usado antes do substantivo)', tipPt: 'Correto! Exemplo: "Our kitchen" (Nossa cozinha).' },
-        { id: 'pos6', en: 'Their ("dér")', emoji: '👨‍👩‍👧‍👦', phonetic: '/ðer/', pt: 'Deles / Delas (usado antes do substantivo)', tipPt: 'Exato! Exemplo: "Their house" (A casa deles).' },
-        { id: 'pos7', en: 'Mine ("máin")', emoji: '✨', phonetic: '/maɪn/', pt: 'O meu / A minha (usado sozinho no final da frase)', tipPt: 'Perfeito! Exemplo: "This key is mine" (Esta chave é minha).' },
-        { id: 'pos8', en: 'Yours ("iórz")', emoji: '🌟', phonetic: '/jʊrz/', pt: 'O seu / A sua (usado sozinho no final da frase)', tipPt: 'Excelente! Exemplo: "The book is yours" (O livro é seu).' },
-      ],
-    },
-    {
-      conceptTitle: '4º • Pronomes Demonstrativos: Perto vs. Longe (This, That, These, Those)',
-      conceptHeader: 'Os Pronomes Demonstrativos variam conforme a distância e a quantidade. Para o que está PERTO de quem fala: "This" (Este/Esta/Isto — singular) e "These" (Estes/Estas — plural). Para o que está LONGE: "That" (Aquele/Aquela/Aquilo — singular) e "Those" (Aqueles/Aquelas — plural).',
-      teacherAudioPt: '/audio/teacher/pronoun_4.wav',
-      prompt: '🤝 Conecte cada Pronome Demonstrativo à distância e número correspondentes:',
-      explanation: 'This (1 perto), That (1 longe), These (vários perto), Those (vários longe).',
-      pairs: [
-        { id: 'dem1', en: 'This ("dís")', emoji: '👇', phonetic: '/ðɪs/', pt: 'Este / Esta / Isto (SINGULAR e PERTO)', tipPt: 'Correto! Usamos "This" para um único item próximo de nós.' },
-        { id: 'dem2', en: 'That ("dét")', emoji: '👉', phonetic: '/ðæt/', pt: 'Aquele / Aquela / Aquilo (SINGULAR e LONGE)', tipPt: 'Exato! Usamos "That" para um único item distante de nós.' },
-        { id: 'dem3', en: 'These ("díz")', emoji: '🤲', phonetic: '/ðiːz/', pt: 'Estes / Estas (PLURAL e PERTO)', tipPt: 'Perfeito! "These" é o plural de "This" (vários itens próximos).' },
-        { id: 'dem4', en: 'Those ("dôuz")', emoji: '🔭', phonetic: '/ðoʊz/', pt: 'Aqueles / Aquelas (PLURAL e LONGE)', tipPt: 'Muito bem! "Those" é o plural de "That" (vários itens distantes).' },
-      ],
-    },
+  cards: [
+    pCard(
+      'Mr.',
+      ['Mr.', 'Mrs.', 'Miss', 'Ms.'],
+      'Para cumprimentar um homem antes do sobrenome ("___ Silva"), qual pronome usamos?',
+      'Homem adulto — antes do sobrenome',
+      'Senhor (antes do nome/sobrenome masculino)',
+      'mís-ter',
+      '/ˈmɪs.tər/',
+      'Good morning, Mr. Silva.',
+      'Bom dia, Senhor Silva.',
+      '👨',
+      'polite adult gentleman man in business suit smiling portrait real photo'
+    ),
+    pCard(
+      'Mrs.',
+      ['Mrs.', 'Mr.', 'Sir', 'Dr.'],
+      'Qual pronome de tratamento usamos antes do sobrenome de uma mulher casada ("___ Costa")?',
+      'Senhora casada — antes do sobrenome',
+      'Senhora (mulher casada)',
+      'mí-siz',
+      '/ˈmɪs.ɪz/',
+      'Hello, Mrs. Costa.',
+      'Olá, Senhora Costa.',
+      '👩',
+      'kind married mature woman smiling warm portrait real photo'
+    ),
+    pCard(
+      'Miss',
+      ['Miss', 'Mr.', 'Sir', 'Dr.'],
+      'Para uma mulher solteira ou jovem professora na sala ("___ Ana"), qual pronome usamos?',
+      'Jovem mulher / Professora na escola',
+      'Senhorita (solteira ou tratamento escolar)',
+      'mís',
+      '/mɪs/',
+      'Thank you, Miss Ana.',
+      'Obrigado, Senhorita Ana.',
+      '👩‍🏫',
+      'young female school teacher smiling in classroom real photo'
+    ),
+    pCard(
+      'Ms.',
+      ['Ms.', 'Mr.', 'Sir', 'Prof.'],
+      'No trabalho, qual pronome formal serve para qualquer mulher sem indicar estado civil?',
+      'Profissional no escritório (Sra. / Srta.)',
+      'Senhora / Senhorita (neutro profissional)',
+      'míz',
+      '/mɪz/',
+      'Please email Ms. Oliveira.',
+      'Por favor, envie um e-mail para a Sra. Oliveira.',
+      '👩‍💼',
+      'confident businesswoman smiling in office portrait real photo'
+    ),
+    pCard(
+      'Sir',
+      ['Sir', 'Ma\'am', 'Mrs.', 'Miss'],
+      'Ao falar com respeito diretamente com um senhor SEM dizer o nome dele, qual palavra usamos?',
+      'Tratamento direto para um homem (sem nome)',
+      'Senhor (tratamento direto sem nome)',
+      'sâr',
+      '/sɜːr/',
+      'Excuse me, Sir.',
+      'Com licença, Senhor.',
+      '🎩',
+      'hotel receptionist politely greeting a gentleman man real photo'
+    ),
+    pCard(
+      'Ma\'am',
+      ['Ma\'am', 'Sir', 'Mr.', 'Dr.'],
+      'Ao falar com respeito diretamente com uma senhora SEM dizer o nome dela, qual palavra usamos?',
+      'Tratamento direto para uma mulher (sem nome)',
+      'Senhora (tratamento direto sem nome)',
+      'mém',
+      '/mæm/',
+      'Thank you, Ma\'am.',
+      'Obrigado, Senhora.',
+      '🌸',
+      'polite customer service greeting smiling lady woman real photo'
+    ),
+    pCard(
+      'Dr.',
+      ['Dr.', 'Prof.', 'Mr.', 'Sir'],
+      'Olhe a imagem. Qual título de tratamento usamos antes do nome de um médico ou dentista?',
+      'Médico(a) / Doutor(a)',
+      'Doutor / Doutora (médico ou título de doutorado)',
+      'dók-tor',
+      '/ˈdɑːk.tər/',
+      'Dr. Santos is ready to see you.',
+      'O Dr. Santos está pronto para atendê-lo.',
+      '🩺',
+      'friendly medical doctor wearing white coat and stethoscope portrait real photo'
+    ),
+    pCard(
+      'Prof.',
+      ['Prof.', 'Dr.', 'Sir', 'Miss'],
+      'Olhe a imagem. Qual título acadêmico usamos antes do nome de um professor universitário?',
+      'Professor(a) universitário / Mestre',
+      'Professor / Professora (título acadêmico)',
+      'pro-fé-sor',
+      '/prəˈfes.ər/',
+      'Prof. Lima teaches English.',
+      'O Prof. Lima ensina inglês.',
+      '🎓',
+      'university professor lecturing in auditorium classroom real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_3 = {
-  title: 'Lição de Pronomes III • Reflexivos & Interrogativos',
-  subtitle: 'Módulo de Pronomes 3/8 (Após 9 de Vocabulário) • Explicação Didática + Pares Associativos',
-  pedagogicalObjective: 'Dominar os Pronomes Reflexivos (Myself, Yourself, Himself, Herself, Ourselves) e os Pronomes Interrogativos (Who, What, Where, When, Why, Whose, Which, How).',
+  pronounThemeKey: 'possessivos',
+  teacherAudioPt: '/audio/teacher/pronoun_3.wav',
+  conceptTitle: '3º • Pronomes Possessivos (My, Your, His, Her, Our, Their, Mine, Yours)',
+  conceptHeader:
+    'Os Pronomes Possessivos indicam a quem pertence algo. Antes do objeto usamos: "My" (Meu), "Your" (Seu), "His" (Dele), "Her" (Dela), "Our" (Nosso) e "Their" (Deles). No final da frase, sem repetir o objeto, usamos "Mine" (meu) e "Yours" (seu).',
+  title: 'Lição de Pronomes III • Pronomes Possessivos',
+  subtitle: 'Módulo de Pronomes 3/8 • Cards Visuais: My, Your, His, Her, Our, Their, Mine, Yours',
+  pedagogicalObjective:
+    'Identificar visualmente o Pronome Possessivo correto para indicar posse antes do substantivo e no final da frase.',
   icon: 'star',
   type: 'chest',
   theory: [
     '3ª Lição Exclusiva de Pronomes (após 9 módulos de vocabulário).',
-    '5ª Parte — Pronomes Reflexivos: usados quando o sujeito faz e recebe a ação, ou para enfatizar que realizou a ação sozinho.',
-    '6ª Parte — Pronomes Interrogativos (Question Words): usados para formular perguntas diretas sobre pessoas, coisas, lugares, tempo, motivo, posse e modo.'
+    'Pronomes Possessivos: observe o dono indicado em cada card visual e escolha o pronome possessivo certo em inglês.'
   ],
-  boards: [
-    {
-      conceptTitle: '5º • Pronomes Reflexivos (Myself, Yourself, Himself, Herself)',
-      conceptHeader: 'Os Pronomes Reflexivos indicam que a ação recai sobre quem a pratica, ou destacam que alguém fez algo por conta própria: "Myself" (Eu mesmo / me), "Yourself" (Você mesmo / se), "Himself" (Ele mesmo) e "Herself" (Ela mesma).',
-      teacherAudioPt: '/audio/teacher/pronoun_5.wav',
-      prompt: '🤝 Conecte cada Pronome Reflexivo ao seu significado em português:',
-      explanation: 'Myself (Eu mesmo), Yourself (Você mesmo), Himself (Ele mesmo), Herself (Ela mesma).',
-      pairs: [
-        { id: 'ref1', en: 'Myself ("mai-sélf")', emoji: '🪞', phonetic: '/maɪˈself/', pt: 'Eu mesmo(a) / a mim mesmo(a)', tipPt: 'Correto! Exemplo: "I see myself in the mirror" (Eu me vejo no espelho).' },
-        { id: 'ref2', en: 'Yourself ("iór-sélf")', emoji: '🫵', phonetic: '/jʊrˈself/', pt: 'Você mesmo(a) / a si mesmo(a)', tipPt: 'Exato! Exemplo: "Take care of yourself" (Cuide de si mesmo).' },
-        { id: 'ref3', en: 'Himself ("rim-sélf")', emoji: '👨', phonetic: '/hɪmˈself/', pt: 'Ele mesmo (masculino singular)', tipPt: 'Perfeito! Exemplo: "He cooked dinner himself" (Ele mesmo preparou o jantar).' },
-        { id: 'ref4', en: 'Herself ("râr-sélf")', emoji: '👩', phonetic: '/hɜːrˈself/', pt: 'Ela mesma (feminino singular)', tipPt: 'Muito bem! Exemplo: "She fixed it herself" (Ela mesma consertou isso).' },
-      ],
-    },
-    {
-      conceptTitle: '6º • Pronomes Interrogativos I (Who, What, Where, When)',
-      conceptHeader: 'Os Pronomes Interrogativos iniciam perguntas específicas: "Who" pergunta sobre pessoas (Quem?), "What" pergunta sobre coisas, ações ou informações (O quê? / Qual?), "Where" pergunta sobre lugares (Onde?) e "When" pergunta sobre tempo (Quando?).',
-      teacherAudioPt: '/audio/teacher/pronoun_6.wav',
-      prompt: '🤝 Conecte cada Pronome Interrogativo à sua função na pergunta:',
-      explanation: 'Who? (Quem?), What? (O quê? / Qual?), Where? (Onde?), When? (Quando?).',
-      pairs: [
-        { id: 'int1', en: 'Who? ("rú")', emoji: '🧑', phonetic: '/huː/', pt: 'Quem? (usado para perguntar sobre PESSOAS)', tipPt: 'Correto! Exemplo: "Who is the teacher?" (Quem é o professor?).' },
-        { id: 'int2', en: 'What? ("uót")', emoji: '❓', phonetic: '/wɑːt/', pt: 'O quê? / Qual? (para COISAS ou informações)', tipPt: 'Exato! Exemplo: "What is your name?" (Qual é o seu nome?).' },
-        { id: 'int3', en: 'Where? ("uér")', emoji: '📍', phonetic: '/wer/', pt: 'Onde? (usado para perguntar sobre LUGARES)', tipPt: 'Perfeito! Exemplo: "Where is the station?" (Onde fica a estação?).' },
-        { id: 'int4', en: 'When? ("uén")', emoji: '⏰', phonetic: '/wen/', pt: 'Quando? (usado para perguntar sobre TEMPO/HORA)', tipPt: 'Muito bem! Exemplo: "When is the meeting?" (Quando é a reunião?).' },
-      ],
-    },
-    {
-      conceptTitle: '6º • Pronomes Interrogativos II (Why, Whose, Which, How)',
-      conceptHeader: 'Completando as palavras interrogativas: "Why" pergunta a razão ou motivo (Por quê?), "Whose" pergunta a quem pertence algo (De quem?), "Which" é usado para escolher entre opções definidas (Qual?) e "How" pergunta o modo ou estado (Como?).',
-      teacherAudioPt: '/audio/teacher/pronoun_6.wav',
-      prompt: '🤝 Associe os Pronomes Interrogativos "Why, Whose, Which, How" aos seus pares:',
-      explanation: 'Why? (Por quê?), Whose? (De quem?), Which? (Qual - entre opções?), How? (Como?).',
-      pairs: [
-        { id: 'int5', en: 'Why? ("uái")', emoji: '🤔', phonetic: '/waɪ/', pt: 'Por quê? (pergunta a RAZÃO ou MOTIVO)', tipPt: 'Correto! E para responder "Porque", usamos "Because".' },
-        { id: 'int6', en: 'Whose? ("rúz")', emoji: '👜', phonetic: '/huːz/', pt: 'De quem? (pergunta sobre POSSE / DONO)', tipPt: 'Exato! Exemplo: "Whose bag is this?" (De quem é esta bolsa?).' },
-        { id: 'int7', en: 'Which? ("uítch")', emoji: '⚖️', phonetic: '/wɪtʃ/', pt: 'Qual? (usado para ESCOLHER entre opções dadas)', tipPt: 'Perfeito! Exemplo: "Which shirt do you prefer?" (Qual camisa você prefere?).' },
-        { id: 'int8', en: 'How? ("ráu")', emoji: '🛠️', phonetic: '/haʊ/', pt: 'Como? (pergunta o MODO, meio ou estado)', tipPt: 'Excelente! Exemplo: "How are you today?" (Como você está hoje?).' },
-      ],
-    },
+  cards: [
+    pCard(
+      'My',
+      ['My', 'Your', 'His', 'Our'],
+      'Você está segurando a SUA própria chave. Como dizer "Minha chave" (___ key)?',
+      'A chave é MINHA (___ key)',
+      'Meu / Minha (antes do substantivo)',
+      'mái',
+      '/maɪ/',
+      'This is my key.',
+      'Esta é a minha chave.',
+      '🔑',
+      'person hand holding house key closeup real photo'
+    ),
+    pCard(
+      'Your',
+      ['Your', 'My', 'Her', 'Their'],
+      'Alguém está entregando um presente para VOCÊ. Como dizer "Seu presente" (___ gift)?',
+      'O presente é SEU (___ gift)',
+      'Seu / Sua (antes do substantivo)',
+      'iór',
+      '/jʊr/',
+      'Here is your gift.',
+      'Aqui está o seu presente.',
+      '🎁',
+      'hands giving a wrapped gift box to someone real photo'
+    ),
+    pCard(
+      'His',
+      ['His', 'Her', 'My', 'Our'],
+      'Olhe o homem ao lado do carro dele. Qual possessivo usamos para "O carro DELE" (___ car)?',
+      'O carro pertence ao HOMEM (___ car)',
+      'Dele (posse masculina)',
+      'ríz',
+      '/hɪz/',
+      'That is his car.',
+      'Aquele é o carro dele.',
+      '🚗',
+      'smiling man standing next to his car real photo'
+    ),
+    pCard(
+      'Her',
+      ['Her', 'His', 'Your', 'Their'],
+      'Olhe a mulher segurando o vestido dela. Qual possessivo usamos para "O vestido DELA" (___ dress)?',
+      'O vestido pertence à MULHER (___ dress)',
+      'Dela (posse feminina)',
+      'râr',
+      '/hɜːr/',
+      'This is her dress.',
+      'Este é o vestido dela.',
+      '👗',
+      'smiling woman holding a red dress real photo'
+    ),
+    pCard(
+      'Our',
+      ['Our', 'Their', 'My', 'His'],
+      'Olhe a família na casa deles (você faz parte). Como dizer "Nossa casa" (___ house)?',
+      'A casa é NOSSA (família unida — ___ house)',
+      'Nosso / Nossa',
+      'áu-er',
+      '/aʊər/',
+      'Welcome to our house.',
+      'Bem-vindo à nossa casa.',
+      '🏡',
+      'happy family smiling in front of their home real photo'
+    ),
+    pCard(
+      'Their',
+      ['Their', 'Our', 'Her', 'Your'],
+      'Olhe aquelas crianças com o cachorro delas. Como dizer "O cachorro DELES" (___ dog)?',
+      'O cachorro pertence a ELES (___ dog)',
+      'Deles / Delas',
+      'dér',
+      '/ðer/',
+      'That is their dog.',
+      'Aquele é o cachorro deles.',
+      '🐶',
+      'children playing happily with their dog in park real photo'
+    ),
+    pCard(
+      'Mine',
+      ['Mine', 'My', 'Yours', 'Our'],
+      'No FINAL da frase, sem repetir o objeto: "Esta xícara é MINHA!" (This cup is ___).',
+      'Final da frase: "This cup is ___" (é minha)',
+      'O meu / A minha (no final da frase)',
+      'máin',
+      '/maɪn/',
+      'This cup is mine.',
+      'Esta xícara é minha.',
+      '☕',
+      'person holding warm coffee mug closeup real photo'
+    ),
+    pCard(
+      'Yours',
+      ['Yours', 'Your', 'Mine', 'His'],
+      'No FINAL da frase, devolvendo um livro a alguém: "Este livro é SEU!" (This book is ___).',
+      'Final da frase: "This book is ___" (é seu)',
+      'O seu / A sua (no final da frase)',
+      'iórz',
+      '/jʊrz/',
+      'This book is yours.',
+      'Este livro é seu.',
+      '📘',
+      'hands passing a hardcover book to another person real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_4 = {
-  title: 'Lição de Pronomes IV • Indefinidos & Relativos',
-  subtitle: 'Módulo de Pronomes 4/8 (Após 12 de Vocabulário) • Explicação Didática + Pares Associativos',
-  pedagogicalObjective: 'Dominar os Pronomes Indefinidos (Someone, Something, Everyone, Everything, Nobody, Nothing) e os Pronomes Relativos (Who, Which, That, Where).',
+  pronounThemeKey: 'demonstrativos',
+  teacherAudioPt: '/audio/teacher/pronoun_4.wav',
+  conceptTitle: '4º • Pronomes Demonstrativos (This, That, These, Those)',
+  conceptHeader:
+    'Os Pronomes Demonstrativos indicam distância e quantidade. Para o que está PERTO de quem fala: "This" (1 item perto) e "These" (vários itens perto). Para o que está LONGE: "That" (1 item longe) e "Those" (vários itens longe).',
+  title: 'Lição de Pronomes IV • Pronomes Demonstrativos',
+  subtitle: 'Módulo de Pronomes 4/8 • Cards Visuais: This, That, These, Those (Perto vs. Longe)',
+  pedagogicalObjective:
+    'Diferenciar visualmente This, That, These e Those observando distância (perto/longe) e número (singular/plural).',
   icon: 'star',
   type: 'chest',
   theory: [
     '4ª Lição Exclusiva de Pronomes (após 12 módulos de vocabulário).',
-    '7ª Parte — Pronomes Indefinidos: referem-se a pessoas ou coisas de modo geral, sem identificar especificamente quem ou o quê.',
-    '8ª Parte — Pronomes Relativos: conectam duas orações, referindo-se a uma pessoa, coisa ou lugar citado anteriormente.'
+    'Pronomes Demonstrativos: observe em cada card se há 1 item ou vários itens, e se está PERTO na mão ou LÁ LONGE na paisagem.'
   ],
-  boards: [
-    {
-      conceptTitle: '7º • Pronomes Indefinidos Afirmativos (Someone, Something, Everyone, Everything)',
-      conceptHeader: 'Os Pronomes Indefinidos referem-se a pessoas (terminados em "-one" ou "-body") ou a coisas (terminados em "-thing") de maneira geral: "Someone" (Alguém), "Something" (Algo/Alguma coisa), "Everyone" (Todos/Todo mundo) e "Everything" (Tudo).',
-      teacherAudioPt: '/audio/teacher/pronoun_7.wav',
-      prompt: '🤝 Conecte cada Pronome Indefinido ao seu significado em português:',
-      explanation: 'Someone (Alguém - pessoa), Something (Algo - coisa), Everyone (Todos - pessoas), Everything (Tudo - coisas).',
-      pairs: [
-        { id: 'ind1', en: 'Someone ("sâm-uân")', emoji: '🧑', phonetic: '/ˈsʌm.wʌn/', pt: 'Alguém (uma pessoa não especificada)', tipPt: 'Correto! Exemplo: "Someone is at the door" (Alguém está na porta).' },
-        { id: 'ind2', en: 'Something ("sâm-thing")', emoji: '📦', phonetic: '/ˈsʌm.θɪŋ/', pt: 'Algo / Alguma coisa (um objeto ou ideia)', tipPt: 'Exato! Exemplo: "I need something to drink" (Preciso de algo para beber).' },
-        { id: 'ind3', en: 'Everyone ("é-vri-uân")', emoji: '👨‍👩‍👧‍👦', phonetic: '/ˈev.ri.wʌn/', pt: 'Todos / Todo mundo (todas as pessoas)', tipPt: 'Perfeito! Exemplo: "Everyone is ready" (Todos estão prontos).' },
-        { id: 'ind4', en: 'Everything ("é-vri-thing")', emoji: '🌟', phonetic: '/ˈev.ri.θɪŋ/', pt: 'Tudo / Todas as coisas', tipPt: 'Muito bem! Exemplo: "Everything is clean" (Tudo está limpo).' },
-      ],
-    },
-    {
-      conceptTitle: '8º • Pronomes Relativos (Who, Which, That, Where)',
-      conceptHeader: 'Os Pronomes Relativos conectam duas partes de uma frase para explicar melhor um termo anterior: usamos "Who" (que/quem) para PESSOAS, "Which" (que/o qual) para COISAS ou animais, "That" (que) tanto para pessoas quanto para coisas, e "Where" (onde) para LUGARES.',
-      teacherAudioPt: '/audio/teacher/pronoun_8.wav',
-      prompt: '🤝 Associe cada Pronome Relativo à sua regra de uso correta:',
-      explanation: 'Who (relativo para pessoas), Which (relativo para coisas/animais), That (relativo para pessoas ou coisas), Where (relativo para lugares).',
-      pairs: [
-        { id: 'rel1', en: 'Who ("rú" - relativo)', emoji: '👩‍🏫', phonetic: '/huː/', pt: 'Que / Quem (retoma PESSOAS na frase)', tipPt: 'Correto! Exemplo: "The teacher who helped me" (A professora que me ajudou).' },
-        { id: 'rel2', en: 'Which ("uítch" - relativo)', emoji: '📘', phonetic: '/wɪtʃ/', pt: 'Que / O qual (retoma COISAS ou animais)', tipPt: 'Exato! Exemplo: "The book which I read" (O livro que eu li).' },
-        { id: 'rel3', en: 'That ("dét" - relativo)', emoji: '🔗', phonetic: '/ðæt/', pt: 'Que (curinga: retoma PESSOAS ou COISAS)', tipPt: 'Perfeito! "That" pode substituir tanto "Who" quanto "Which" em frases restritivas.' },
-        { id: 'rel4', en: 'Where ("uér" - relativo)', emoji: '🏠', phonetic: '/wer/', pt: 'Onde / Em que (retoma LUGARES na frase)', tipPt: 'Excelente! Exemplo: "The house where I live" (A casa onde eu moro).' },
-      ],
-    },
+  cards: [
+    pCard(
+      'This',
+      ['This', 'That', 'These', 'Those'],
+      'Olhe a imagem: 1 maçã AQUI PERTINHO na mão. Qual pronome demonstrativo usamos?',
+      '1 maçã • PERTO na mão (___ apple)',
+      'Este / Esta / Isto (singular perto)',
+      'dís',
+      '/ðɪs/',
+      'This apple is sweet.',
+      'Esta maçã aqui está doce.',
+      '🍎',
+      'hand holding single red apple closeup real photo'
+    ),
+    pCard(
+      'That',
+      ['That', 'This', 'These', 'Those'],
+      'Olhe a imagem: 1 árvore solitária LÁ LONGE no horizonte. Qual pronome demonstrativo usamos?',
+      '1 árvore • LÁ LONGE (___ tree)',
+      'Aquele / Aquela / Aquilo (singular longe)',
+      'dét',
+      '/ðæt/',
+      'Look at that tree.',
+      'Olhe para aquela árvore lá longe.',
+      '🌳',
+      'single green tree far away in wide open field landscape real photo'
+    ),
+    pCard(
+      'These',
+      ['These', 'This', 'That', 'Those'],
+      'Olhe a imagem: VÁRIOS sapatos AQUI PERTO de você. Qual pronome demonstrativo usamos?',
+      'Vários sapatos • PERTO (___ shoes)',
+      'Estes / Estas (plural perto)',
+      'díz',
+      '/ðiːz/',
+      'These shoes are new.',
+      'Estes sapatos aqui são novos.',
+      '👟',
+      'pair of new sneakers shoes closeup in hands real photo'
+    ),
+    pCard(
+      'Those',
+      ['Those', 'These', 'That', 'This'],
+      'Olhe a imagem: VÁRIOS pássaros voando LÁ LONGE no céu. Qual pronome demonstrativo usamos?',
+      'Vários pássaros • LÁ LONGE no céu (___ birds)',
+      'Aqueles / Aquelas (plural longe)',
+      'dôuz',
+      '/ðoʊz/',
+      'Those birds are flying.',
+      'Aqueles pássaros lá longe estão voando.',
+      '🐦',
+      'flock of birds flying high far away in blue sky real photo'
+    ),
+    pCard(
+      'This',
+      ['This', 'That', 'These', 'Those'],
+      '1 xícara de café AQUI NA SUA MÃO. Qual demonstrativo usamos para "Esta xícara"?',
+      '1 xícara • PERTO na mão (___ cup)',
+      'Este / Esta (singular perto)',
+      'dís',
+      '/ðɪs/',
+      'This cup is hot.',
+      'Esta xícara aqui está quente.',
+      '☕',
+      'hand holding single coffee cup closeup real photo'
+    ),
+    pCard(
+      'That',
+      ['That', 'This', 'Those', 'These'],
+      '1 casa vista LÁ LONGE na colina. Qual demonstrativo usamos para "Aquela casa"?',
+      '1 casa • LÁ LONGE na montanha (___ house)',
+      'Aquele / Aquela (singular longe)',
+      'dét',
+      '/ðæt/',
+      'That house is very big.',
+      'Aquela casa lá longe é muito grande.',
+      '🏡',
+      'single house far away on green hill distance real photo'
+    ),
+    pCard(
+      'These',
+      ['These', 'Those', 'This', 'That'],
+      'VÁRIOS livros empilhados AQUI NA SUA FRENTE. Qual demonstrativo usamos para "Estes livros"?',
+      'Vários livros • PERTO na mesa (___ books)',
+      'Estes / Estas (plural perto)',
+      'díz',
+      '/ðiːz/',
+      'These books are interesting.',
+      'Estes livros aqui são interessantes.',
+      '📚',
+      'stack of colorful books closeup on desk real photo'
+    ),
+    pCard(
+      'Those',
+      ['Those', 'These', 'That', 'This'],
+      'VÁRIOS carros na estrada LÁ LONGE. Qual demonstrativo usamos para "Aqueles carros"?',
+      'Vários carros • LÁ LONGE na estrada (___ cars)',
+      'Aqueles / Aquelas (plural longe)',
+      'dôuz',
+      '/ðoʊz/',
+      'Those cars are fast.',
+      'Aqueles carros lá longe são rápidos.',
+      '🚗',
+      'multiple cars driving far away on highway distance real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_5 = {
-  title: 'Lição de Pronomes V • Aplicando Pessoais & Tratamento',
-  subtitle: 'Módulo de Pronomes 5/8 (Após 15 de Vocabulário) • Frases Práticas + Voz da Professora',
-  pedagogicalObjective: 'Praticar frases completas do cotidiano aplicando os Pronomes Pessoais e de Tratamento junto ao vocabulário estudado.',
+  pronounThemeKey: 'reflexivos',
+  teacherAudioPt: '/audio/teacher/pronoun_5.wav',
+  conceptTitle: '5º • Pronomes Reflexivos (Myself, Yourself, Himself, Herself, Itself, Ourselves, Themselves)',
+  conceptHeader:
+    'Os Pronomes Reflexivos são usados quando o sujeito faz e recebe a ação (como em um espelho), ou quando fez algo sozinho: "Myself" (Eu mesmo), "Yourself" (Você mesmo), "Himself" (Ele mesmo), "Herself" (Ela mesma), "Itself" (animal/objeto), "Ourselves" (Nós mesmos) e "Themselves" (Eles mesmos).',
+  title: 'Lição de Pronomes V • Pronomes Reflexivos',
+  subtitle: 'Módulo de Pronomes 5/8 • Cards Visuais: Myself, Yourself, Himself, Herself, Ourselves, Themselves',
+  pedagogicalObjective:
+    'Identificar visualmente o Pronome Reflexivo correto conforme o sujeito mostrado em cada card de exemplo.',
   icon: 'star',
   type: 'chest',
   theory: [
     '5ª Lição Exclusiva de Pronomes (após 15 módulos de vocabulário).',
-    'Aplicação prática dos Pronomes Pessoais (I, He, She, It, We, They) e de Tratamento (Mr., Mrs., Sir, Ma\'am) em frases reais do dia a dia.'
+    'Pronomes Reflexivos: observe quem realiza a ação em si mesmo ou por conta própria em cada imagem e escolha o pronome reflexivo correto.'
   ],
-  boards: [
-    {
-      conceptTitle: 'Aplicação • Pronomes Pessoais em Frases Completas',
-      conceptHeader: 'Observe como os Pronomes Pessoais iniciam as frases no dia a dia: "I" (Eu), "He" (Ele), "She" (Ela) e "It" (usado para objetos como a chave ou a porta). Toque na frase em inglês para ouvir a pronúncia e conecte à tradução.',
-      teacherAudioPt: '/audio/teacher/pronoun_1.wav',
-      prompt: '🤝 Associe cada frase com Pronome Pessoal à sua tradução:',
-      explanation: 'I am at home (Eu estou em casa), He is at the door (Ele está na porta), She is on the sofa (Ela está no sofá), It is a house key (É uma chave de casa).',
-      pairs: [
-        { id: 'p9', en: 'I am at home', emoji: '🏠', phonetic: '/aɪ æm æt hoʊm/', pt: 'Eu estou em casa', tipPt: 'Correto! "I" = "Eu".' },
-        { id: 'p10', en: 'He is at the door', emoji: '🚪', phonetic: '/hiː ɪz æt ðə dɔːr/', pt: 'Ele está na porta', tipPt: 'Muito bem! "He" = "Ele".' },
-        { id: 'p11', en: 'She is on the sofa', emoji: '🛋️', phonetic: '/ʃiː ɪz ɑːn ðə ˈsoʊ.fə/', pt: 'Ela está no sofá', tipPt: 'Perfeito! "She" = "Ela".' },
-        { id: 'p12', en: 'It is a house key', emoji: '🔑', phonetic: '/ɪt ɪz ə haʊs kiː/', pt: 'É uma chave de casa (objeto = It)', tipPt: 'Exato! Objetos no singular usam o pronome "It".' },
-      ],
-    },
-    {
-      conceptTitle: 'Aplicação • Pronomes de Tratamento em Contexto',
-      conceptHeader: 'Em situações formais ou profissionais, combinamos cumprimentos com os Pronomes de Tratamento: "Mr." antes de sobrenome masculino, "Mrs." antes de sobrenome feminino, e "Sir" ou "Ma\'am" no atendimento direto.',
-      teacherAudioPt: '/audio/teacher/pronoun_2.wav',
-      prompt: '🤝 Conecte cada frase formal em inglês ao seu significado em português:',
-      explanation: 'Good morning, Mr. Silva (Bom dia, Sr. Silva), Hello, Mrs. Costa (Olá, Sra. Costa), Excuse me, Sir (Com licença, Senhor), Thank you, Ma\'am (Obrigado, Senhora).',
-      pairs: [
-        { id: 'pt1', en: 'Good morning, Mr. Silva', emoji: '👨', phonetic: '/ɡʊd ˈmɔːr.nɪŋ ˈmɪs.tər ˈsɪl.və/', pt: 'Bom dia, Senhor Silva', tipPt: 'Correto! "Mr." precede o nome ou sobrenome masculino.' },
-        { id: 'pt2', en: 'Hello, Mrs. Costa', emoji: '👩', phonetic: '/həˈloʊ ˈmɪs.ɪz ˈkɑː.stə/', pt: 'Olá, Senhora Costa', tipPt: 'Exato! "Mrs." precede o sobrenome de mulher casada.' },
-        { id: 'pt3', en: 'Excuse me, Sir', emoji: '🎩', phonetic: '/ɪkˈskjuːz miː sɜːr/', pt: 'Com licença, Senhor (sem citar o nome)', tipPt: 'Perfeito! "Sir" é usado diretamente sem o nome.' },
-        { id: 'pt4', en: 'Thank you, Ma\'am', emoji: '🌸', phonetic: '/θæŋk juː mæm/', pt: 'Obrigado(a), Senhora (sem citar o nome)', tipPt: 'Excelente! "Ma\'am" é o tratamento direto feminino.' },
-      ],
-    },
+  cards: [
+    pCard(
+      'Myself',
+      ['Myself', 'Yourself', 'Himself', 'Herself'],
+      'Olhe a imagem no espelho: "Eu me vejo no espelho" (I see ___ in the mirror). Qual pronome usamos?',
+      'EU no espelho (I see ___)',
+      'Eu mesmo(a) / a mim mesmo(a)',
+      'mai-sélf',
+      '/maɪˈself/',
+      'I see myself in the mirror.',
+      'Eu me vejo no espelho.',
+      '🪞',
+      'person looking at their own reflection in mirror real photo'
+    ),
+    pCard(
+      'Yourself',
+      ['Yourself', 'Myself', 'Himself', 'Ourselves'],
+      'Dizendo a alguém para cuidar de si: "Cuide de VOCÊ MESMO" (Take care of ___).',
+      'VOCÊ cuidando de si (Take care of ___)',
+      'Você mesmo(a) / a si mesmo(a)',
+      'iór-sélf',
+      '/jʊrˈself/',
+      'Take care of yourself.',
+      'Cuide de você mesmo.',
+      '🫵',
+      'happy healthy person stretching morning sunshine real photo'
+    ),
+    pCard(
+      'Himself',
+      ['Himself', 'Herself', 'Myself', 'Themselves'],
+      'Olhe o homem cozinhando sozinho: "ELE MESMO fez o café da manhã" (He cooked ___).',
+      'O HOMEM cozinhando sozinho (He cooked ___)',
+      'Ele mesmo (masculino singular)',
+      'rim-sélf',
+      '/hɪmˈself/',
+      'He made breakfast himself.',
+      'Ele mesmo preparou o café da manhã.',
+      '👨',
+      'man cooking breakfast alone in kitchen real photo'
+    ),
+    pCard(
+      'Herself',
+      ['Herself', 'Himself', 'Yourself', 'Itself'],
+      'Olhe a mulher pintando a parede sozinha: "ELA MESMA pintou a parede" (She painted it ___).',
+      'A MULHER pintando sozinha (She painted it ___)',
+      'Ela mesma (feminino singular)',
+      'râr-sélf',
+      '/hɜːrˈself/',
+      'She painted the wall herself.',
+      'Ela mesma pintou a parede.',
+      '👩',
+      'woman painting house wall with paint roller smiling real photo'
+    ),
+    pCard(
+      'Itself',
+      ['Itself', 'Himself', 'Herself', 'Myself'],
+      'Olhe o gato se limpando sozinho: "O gato se limpa sozinho" (The cat cleans ___).',
+      '1 ANIMAL (o gato) se limpando (The cat cleans ___)',
+      'Si mesmo (para 1 animal ou objeto)',
+      'it-sélf',
+      '/ɪtˈself/',
+      'The cat cleans itself.',
+      'O gato se limpa sozinho.',
+      '🐱',
+      'domestic cat grooming cleaning its paw real photo'
+    ),
+    pCard(
+      'Ourselves',
+      ['Ourselves', 'Themselves', 'Myself', 'Yourself'],
+      'Olhe nossa família preparando o jantar juntos: "NÓS MESMOS fizemos o jantar" (We cooked it ___).',
+      'NÓS juntos cozinhando (We cooked it ___)',
+      'Nós mesmos(as)',
+      'aur-sélvz',
+      '/ɑːrˈselvz/',
+      'We cooked dinner ourselves.',
+      'Nós mesmos fizemos o jantar.',
+      '👨‍👩‍👧',
+      'happy family cooking dinner together in home kitchen real photo'
+    ),
+    pCard(
+      'Themselves',
+      ['Themselves', 'Ourselves', 'Himself', 'Herself'],
+      'Olhe os amigos organizando o evento sozinhos: "ELES MESMOS fizeram tudo" (They did it ___).',
+      'ELES (grupo de amigos) fazendo juntos (They did it ___)',
+      'Eles mesmos / Elas mesmas',
+      'dem-sélvz',
+      '/ðemˈselvz/',
+      'They built the table themselves.',
+      'Eles mesmos montaram a mesa.',
+      '👥',
+      'group of friends working together building project smiling real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_6 = {
-  title: 'Lição de Pronomes VI • Aplicando Possessivos & Demonstrativos',
-  subtitle: 'Módulo de Pronomes 6/8 (Após 18 de Vocabulário) • Frases Práticas + Voz da Professora',
-  pedagogicalObjective: 'Praticar frases combinando Pronomes Possessivos (My, Your, Our, Mine) e Demonstrativos (This, That, These, Those).',
+  pronounThemeKey: 'interrogativos',
+  teacherAudioPt: '/audio/teacher/pronoun_6.wav',
+  conceptTitle: '6º • Pronomes Interrogativos (Who, What, Where, When, Why, Whose, Which, How)',
+  conceptHeader:
+    'Os Pronomes Interrogativos iniciam perguntas específicas: "Who" (Quem — pessoas), "What" (O quê / Qual — coisas), "Where" (Onde — lugares), "When" (Quando — tempo), "Why" (Por quê — motivo), "Whose" (De quem — dono), "Which" (Qual — escolha) e "How" (Como — modo).',
+  title: 'Lição de Pronomes VI • Pronomes Interrogativos',
+  subtitle: 'Módulo de Pronomes 6/8 • Cards Visuais: Who, What, Where, When, Why, Whose, Which, How',
+  pedagogicalObjective:
+    'Identificar visualmente a palavra interrogativa certa para perguntar sobre pessoa, objeto, lugar, tempo, motivo, posse, escolha e modo.',
   icon: 'star',
   type: 'chest',
   theory: [
     '6ª Lição Exclusiva de Pronomes (após 18 módulos de vocabulário).',
-    'Combinação prática de Demonstrativos (This, That, These, Those) com Possessivos (My, Your, Our, Mine) em frases de conversação.'
+    'Pronomes Interrogativos (Question Words): observe a situação em cada card de exemplo e escolha o pronome correto para fazer a pergunta em inglês.'
   ],
-  boards: [
-    {
-      conceptTitle: 'Aplicação • Demonstrativos e Possessivos em Frases',
-      conceptHeader: 'Veja como combinamos Demonstrativos e Possessivos na mesma frase para apontar e indicar posse ao mesmo tempo: "This is my..." (Este é o meu...), "That is your..." (Aquele é o seu...), "These... are mine" e "Those are our...".',
-      teacherAudioPt: '/audio/teacher/pronoun_4.wav',
-      prompt: '🤝 Conecte cada frase em inglês à sua tradução exata:',
-      explanation: 'This is my car (Este é meu carro), That is your bus (Aquele é seu ônibus), These shoes are mine (Estes sapatos são meus), Those are our bags (Aquelas são nossas bolsas).',
-      pairs: [
-        { id: 'pd1', en: 'This is my car', emoji: '🚗', phonetic: '/ðɪs ɪz maɪ kɑːr/', pt: 'Este aqui é o meu carro (1 perto)', tipPt: 'Correto! "This" (este perto) + "my" (meu).' },
-        { id: 'pd2', en: 'That is your bus', emoji: '🚌', phonetic: '/ðæt ɪz jʊr bʌs/', pt: 'Aquele lá é o seu ônibus (1 longe)', tipPt: 'Perfeito! "That" (aquele longe) + "your" (seu).' },
-        { id: 'pd3', en: 'These shoes are mine', emoji: '👟', phonetic: '/ðiːz ʃuːz ɑːr maɪn/', pt: 'Estes sapatos aqui são meus (vários perto)', tipPt: 'Muito bem! "These" (estes perto) + "mine" (meus, no final).' },
-        { id: 'pd4', en: 'Those are our bags', emoji: '👜', phonetic: '/ðoʊz ɑːr aʊər bæɡz/', pt: 'Aquelas lá são as nossas bolsas (várias longe)', tipPt: 'Excelente! "Those" (aquelas longe) + "our" (nossas).' },
-      ],
-    },
+  cards: [
+    pCard(
+      'Who',
+      ['Who', 'What', 'Where', 'When'],
+      'Alguém bateu na porta! Qual pronome usamos para perguntar "QUEM está na porta?" (___ is at the door?)',
+      'Pergunta sobre PESSOA (___ is at the door?)',
+      'Quem? (para pessoas)',
+      'rú',
+      '/huː/',
+      'Who is at the door?',
+      'Quem está na porta?',
+      '🚪',
+      'visitor person knocking on wooden front door real photo'
+    ),
+    pCard(
+      'What',
+      ['What', 'Who', 'Where', 'Why'],
+      'Olhe esta caixa misteriosa! Qual pronome usamos para perguntar "O QUE é isto?" (___ is this?)',
+      'Pergunta sobre COISA / OBJETO (___ is this?)',
+      'O quê? / Qual? (para coisas ou informações)',
+      'uót',
+      '/wɑːt/',
+      'What is inside the box?',
+      'O que tem dentro da caixa?',
+      '🎁',
+      'person looking curiously at mystery cardboard box real photo'
+    ),
+    pCard(
+      'Where',
+      ['Where', 'When', 'Who', 'Why'],
+      'Olhe o mapa de localização! Qual pronome usamos para perguntar "ONDE fica a estação?" (___ is the station?)',
+      'Pergunta sobre LUGAR (___ is the station?)',
+      'Onde? (para lugares)',
+      'uér',
+      '/wer/',
+      'Where is the train station?',
+      'Onde fica a estação de trem?',
+      '📍',
+      'tourist looking at city map location navigation real photo'
+    ),
+    pCard(
+      'When',
+      ['When', 'Where', 'What', 'Whose'],
+      'Olhe o relógio e o calendário! Qual pronome usamos para perguntar "QUANDO é a reunião?" (___ is the meeting?)',
+      'Pergunta sobre TEMPO / HORA (___ is the meeting?)',
+      'Quando? (para tempo, dia ou hora)',
+      'uén',
+      '/wen/',
+      'When does the train arrive?',
+      'Quando o trem chega?',
+      '⏰',
+      'desk calendar and alarm clock showing time real photo'
+    ),
+    pCard(
+      'Why',
+      ['Why', 'Who', 'Which', 'Where'],
+      'Para perguntar o MOTIVO ("POR QUE você está sorrindo?"), qual pronome interrogativo usamos?',
+      'Pergunta sobre o MOTIVO (___ are you smiling?)',
+      'Por quê? (pergunta a razão)',
+      'uái',
+      '/waɪ/',
+      'Why are you smiling?',
+      'Por que você está sorrindo?',
+      '🤔',
+      'curious person thinking wondering portrait real photo'
+    ),
+    pCard(
+      'Whose',
+      ['Whose', 'Who', 'What', 'When'],
+      'Uma bolsa foi esquecida na cadeira! Para perguntar "DE QUEM é esta bolsa?" (___ bag is this?), qual usamos?',
+      'Pergunta quem é o DONO (___ bag is this?)',
+      'De quem? (pergunta sobre posse)',
+      'rúz',
+      '/huːz/',
+      'Whose bag is this?',
+      'De quem é esta bolsa?',
+      '👜',
+      'leather handbag left on wooden chair real photo'
+    ),
+    pCard(
+      'Which',
+      ['Which', 'Who', 'Where', 'When'],
+      'Há duas opções de camisas para escolher! Qual pronome usamos para "QUAL você prefere?" (___ shirt do you prefer?)',
+      'ESCOLHA entre opções (___ shirt do you prefer?)',
+      'Qual? (para escolher entre opções definidas)',
+      'uítch',
+      '/wɪtʃ/',
+      'Which shirt do you prefer?',
+      'Qual camisa você prefere?',
+      '👕',
+      'person choosing between two colorful shirts on hangers real photo'
+    ),
+    pCard(
+      'How',
+      ['How', 'Who', 'What', 'Whose'],
+      'Duas pessoas se cumprimentando! Qual pronome usamos para perguntar "COMO você está?" (___ are you?)',
+      'Pergunta o MODO / ESTADO (___ are you?)',
+      'Como? (modo, estado ou meio)',
+      'ráu',
+      '/haʊ/',
+      'How are you today?',
+      'Como você está hoje?',
+      '🤝',
+      'two smiling friends shaking hands greeting each other real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_7 = {
-  title: 'Lição de Pronomes VII • Aplicando Reflexivos & Interrogativos',
-  subtitle: 'Módulo de Pronomes 7/8 (Após 21 de Vocabulário) • Perguntas e Frases + Voz da Professora',
-  pedagogicalObjective: 'Praticar perguntas completas com Who, Where, Whose, What e frases com Pronomes Reflexivos.',
+  pronounThemeKey: 'indefinidos',
+  teacherAudioPt: '/audio/teacher/pronoun_7.wav',
+  conceptTitle: '7º • Pronomes Indefinidos (Someone, Something, Everyone, Everything, Nobody, Nothing, Anyone, Anything)',
+  conceptHeader:
+    'Os Pronomes Indefinidos falam de pessoas ou coisas de modo geral, sem citar nomes específicos: "Someone" (Alguém), "Something" (Algo), "Everyone" (Todos), "Everything" (Tudo), "Nobody" (Ninguém), "Nothing" (Nada), e em perguntas "Anyone" (Alguém?) e "Anything" (Alguma coisa?).',
+  title: 'Lição de Pronomes VII • Pronomes Indefinidos',
+  subtitle: 'Módulo de Pronomes 7/8 • Cards Visuais: Someone, Something, Everyone, Everything, Nobody, Nothing',
+  pedagogicalObjective:
+    'Identificar visualmente os Pronomes Indefinidos em cenas reais (alguém na porta, algo na caixa, todos reunidos, sala vazia, prato vazio).',
   icon: 'star',
   type: 'chest',
   theory: [
     '7ª Lição Exclusiva de Pronomes (após 21 módulos de vocabulário).',
-    'Prática de perguntas essenciais com Pronomes Interrogativos (Who, Where, Whose, What) no cotidiano.'
+    'Pronomes Indefinidos: observe cada cena nos cards (alguém, algo, todos, tudo, ninguém, nada) e selecione o pronome indefinido correspondente.'
   ],
-  boards: [
-    {
-      conceptTitle: 'Aplicação • Perguntas Essenciais com Interrogativos',
-      conceptHeader: 'No inglês cotidiano, os Pronomes Interrogativos vêm no início da pergunta: "Who" para saber quem é a pessoa, "Where" para saber a localização, "Whose" para saber de quem é o objeto e "What" para saber o que é algo.',
-      teacherAudioPt: '/audio/teacher/pronoun_6.wav',
-      prompt: '🤝 Associe cada pergunta em inglês ao seu significado em português:',
-      explanation: 'Who is at the door? (Quem está na porta?), Where is my shirt? (Onde está minha camisa?), Whose coat is this? (De quem é este casaco?), What is on the table? (O que está na mesa?).',
-      pairs: [
-        { id: 'pi1', en: 'Who is at the door?', emoji: '🚪', phonetic: '/huː ɪz æt ðə dɔːr/', pt: 'Quem está na porta?', tipPt: 'Correto! "Who" pergunta sobre pessoas.' },
-        { id: 'pi2', en: 'Where is my shirt?', emoji: '👔', phonetic: '/wer ɪz maɪ ʃɜːrt/', pt: 'Onde está a minha camisa?', tipPt: 'Muito bem! "Where" pergunta sobre lugar ou localização.' },
-        { id: 'pi3', en: 'Whose coat is this?', emoji: '🧥', phonetic: '/huːz koʊt ɪz ðɪs/', pt: 'De quem é este casaco?', tipPt: 'Perfeito! "Whose" pergunta a quem pertence o item.' },
-        { id: 'pi4', en: 'What is on the table?', emoji: '🪑', phonetic: '/wɑːt ɪz ɑːn ðə ˈteɪ.bəl/', pt: 'O que está sobre a mesa?', tipPt: 'Excelente! "What" pergunta sobre objetos ou coisas.' },
-      ],
-    },
+  cards: [
+    pCard(
+      'Someone',
+      ['Someone', 'Something', 'Nobody', 'Everything'],
+      'Olhe a imagem: uma pessoa está tocando a campainha ("ALGUÉM está no portão" — ___ is at the gate).',
+      'ALGUÉM tocando a campainha (___ is at the gate)',
+      'Alguém (uma pessoa não especificada)',
+      'sâm-uân',
+      '/ˈsʌm.wʌn/',
+      'Someone is at the gate.',
+      'Alguém está no portão.',
+      '🔔',
+      'person finger ringing doorbell at front door real photo'
+    ),
+    pCard(
+      'Something',
+      ['Something', 'Someone', 'Nothing', 'Everyone'],
+      'Olhe esta caixa de presente fechada: "Há ALGO dentro da caixa" (There is ___ in the box).',
+      'ALGO / ALGUMA COISA na caixa (There is ___)',
+      'Algo / Alguma coisa',
+      'sâm-thing',
+      '/ˈsʌm.θɪŋ/',
+      'There is something in the box.',
+      'Há alguma coisa dentro da caixa.',
+      '🎁',
+      'closed gift box with ribbon on table real photo'
+    ),
+    pCard(
+      'Everyone',
+      ['Everyone', 'Everything', 'Someone', 'Nobody'],
+      'Olhe a família inteira reunida na sala: "TODO MUNDO está feliz" (___ is happy).',
+      'TODOS / TODO MUNDO reunido (___ is happy)',
+      'Todos / Todo mundo (todas as pessoas)',
+      'é-vri-uân',
+      '/ˈev.ri.wʌn/',
+      'Everyone is in the living room.',
+      'Todo mundo está na sala de estar.',
+      '👨‍👩‍👧‍👦',
+      'big happy family sitting together smiling on living room sofa real photo'
+    ),
+    pCard(
+      'Everything',
+      ['Everything', 'Everyone', 'Something', 'Nothing'],
+      'Olhe a cozinha inteira brilhando: "TUDO está limpo agora" (___ is clean now).',
+      'TUDO limpo e organizado (___ is clean)',
+      'Tudo / Todas as coisas',
+      'é-vri-thing',
+      '/ˈev.ri.θɪŋ/',
+      'Everything is clean now.',
+      'Tudo está limpo agora.',
+      '✨',
+      'spotless clean bright organized modern kitchen interior real photo'
+    ),
+    pCard(
+      'Nobody',
+      ['Nobody', 'Nothing', 'Everyone', 'Someone'],
+      'Olhe esta sala completamente vazia: "NINGUÉM está na sala" (___ is in the room).',
+      'Sala vazia — NINGUÉM (___ is in the room)',
+      'Ninguém (nenhuma pessoa)',
+      'nôu-bó-di',
+      '/ˈnoʊ.bɑː.di/',
+      'Nobody is in the room.',
+      'Ninguém está na sala.',
+      '🚫',
+      'completely empty quiet room with empty chairs real photo'
+    ),
+    pCard(
+      'Nothing',
+      ['Nothing', 'Nobody', 'Something', 'Everything'],
+      'Olhe o prato completamente vazio: "Não há NADA no prato" (There is ___ on the plate).',
+      'Prato vazio — NADA (There is ___ on the plate)',
+      'Nada (nenhuma coisa)',
+      'nâ-thing',
+      '/ˈnʌθ.ɪŋ/',
+      'There is nothing on the plate.',
+      'Não há nada no prato.',
+      '🍽️',
+      'completely empty white ceramic dinner plate on table real photo'
+    ),
+    pCard(
+      'Anyone',
+      ['Anyone', 'Anything', 'Nobody', 'Nothing'],
+      'Em uma PERGUNTA abrindo a porta: "Tem ALGUÉM em casa?" (Is ___ at home?).',
+      'Pergunta sobre pessoa: "Is ___ at home?"',
+      'Alguém? (usado em perguntas para pessoas)',
+      'é-ni-uân',
+      '/ˈen.i.wʌn/',
+      'Is anyone at home?',
+      'Tem alguém em casa?',
+      '🏠',
+      'slightly open wooden house front door looking inside real photo'
+    ),
+    pCard(
+      'Anything',
+      ['Anything', 'Anyone', 'Nothing', 'Nobody'],
+      'Em uma PERGUNTA oferecendo bebida: "Você quer ALGUMA COISA para beber?" (Do you want ___ to drink?).',
+      'Pergunta sobre coisa: "Do you want ___ to drink?"',
+      'Alguma coisa? (usado em perguntas para coisas)',
+      'é-ni-thing',
+      '/ˈen.i.θɪŋ/',
+      'Do you want anything to drink?',
+      'Você quer alguma coisa para beber?',
+      '🥤',
+      'serving glass of fresh juice and water on tray real photo'
+    ),
   ],
 };
 
 const PRONOUN_MODULE_8 = {
-  title: 'Lição de Pronomes VIII • Aplicando Indefinidos & Relativos',
-  subtitle: 'Módulo de Pronomes 8/8 (Após 24 de Vocabulário) • Revisão Final de Pronomes',
-  pedagogicalObjective: 'Consolidar o uso de Pronomes Indefinidos (Nobody, Nothing, Anyone, Anything) e Pronomes Relativos (Who, Which, Where, That) em frases completas.',
+  pronounThemeKey: 'relativos',
+  teacherAudioPt: '/audio/teacher/pronoun_8.wav',
+  conceptTitle: '8º • Pronomes Relativos (Who, Which, That, Where)',
+  conceptHeader:
+    'Os Pronomes Relativos conectam duas partes de uma frase para explicar melhor um termo anterior: usamos "Who" para PESSOAS, "Which" para OBJETOS ou animais, "Where" para LUGARES e "That" como forma geral (pessoas ou coisas).',
+  title: 'Lição de Pronomes VIII • Pronomes Relativos',
+  subtitle: 'Módulo de Pronomes 8/8 • Cards Visuais: Who, Which, Where, That',
+  pedagogicalObjective:
+    'Identificar visualmente o Pronome Relativo correto (Who, Which, Where, That) conforme o termo retomado na frase (pessoa, objeto ou lugar).',
   icon: 'star',
   type: 'boss',
   theory: [
     '8ª Lição Exclusiva de Pronomes (após 24 módulos de vocabulário).',
-    'Revisão final conectando frases com Pronomes Indefinidos negativos/interrogativos e Pronomes Relativos.'
+    'Pronomes Relativos: observe em cada card se estamos conectando uma PESSOA (Who), um OBJETO (Which), um LUGAR (Where) ou usando a forma geral (That).'
   ],
-  boards: [
-    {
-      conceptTitle: '7º • Pronomes Indefinidos Negativos e em Perguntas (Nobody, Nothing, Anyone, Anything)',
-      conceptHeader: 'Para expressar ausência total sem usar a palavra "not", empregamos "Nobody" (Ninguém) e "Nothing" (Nada). Já em frases interrogativas (perguntas), usamos "Anyone" (Alguém) para pessoas e "Anything" (Alguma coisa) para objetos.',
-      teacherAudioPt: '/audio/teacher/pronoun_7.wav',
-      prompt: '🤝 Conecte cada Pronome Indefinido ao seu uso e significado:',
-      explanation: 'Nobody (Ninguém), Nothing (Nada), Anyone (Alguém em perguntas), Anything (Alguma coisa em perguntas).',
-      pairs: [
-        { id: 'ind5', en: 'Nobody ("nôu-bó-di")', emoji: '🚫', phonetic: '/ˈnoʊ.bɑː.di/', pt: 'Ninguém (ausência de pessoas)', tipPt: 'Correto! Exemplo: "Nobody is in the office" (Ninguém está no escritório).' },
-        { id: 'ind6', en: 'Nothing ("nâ-thing")', emoji: '⭕', phonetic: '/ˈnʌθ.ɪŋ/', pt: 'Nada (ausência de coisas)', tipPt: 'Exato! Exemplo: "There is nothing in the box" (Não há nada na caixa).' },
-        { id: 'ind7', en: 'Anyone? ("é-ni-uân")', emoji: '🙋', phonetic: '/ˈen.i.wʌn/', pt: 'Alguém? (usado em perguntas para pessoas)', tipPt: 'Perfeito! Exemplo: "Is anyone at home?" (Tem alguém em casa?).' },
-        { id: 'ind8', en: 'Anything? ("é-ni-thing")', emoji: '🥤', phonetic: '/ˈen.i.θɪŋ/', pt: 'Alguma coisa? (usado em perguntas para coisas)', tipPt: 'Muito bem! Exemplo: "Do you need anything?" (Você precisa de alguma coisa?).' },
-      ],
-    },
-    {
-      conceptTitle: '8º • Aplicação de Pronomes Relativos em Frases (Who, Which, Where, That)',
-      conceptHeader: 'Revise na prática como os Pronomes Relativos conectam as ideias na frase: "who" após pessoas (the teacher who...), "which" após objetos (the key which...), "where" após lugares (the house where...) e "that" como forma geral.',
-      teacherAudioPt: '/audio/teacher/pronoun_8.wav',
-      prompt: '🤝 Associe cada frase com Pronome Relativo ao seu significado em português:',
-      explanation: 'The teacher who teaches (A professora que ensina), The key which opens (A chave que abre), The house where I live (A casa onde eu moro), The car that is red (O carro que é vermelho).',
-      pairs: [
-        { id: 'rel5', en: 'The teacher who teaches', emoji: '👩‍🏫', phonetic: '/ðə ˈtiː.tʃər huː ˈtiː.tʃɪz/', pt: 'A professora que ensina (pessoa = who)', tipPt: 'Correto! Para pessoas usamos o relativo "who".' },
-        { id: 'rel6', en: 'The key which opens', emoji: '🔑', phonetic: '/ðə kiː wɪtʃ ˈoʊ.pənz/', pt: 'A chave que abre (objeto = which)', tipPt: 'Muito bem! Para objetos usamos o relativo "which".' },
-        { id: 'rel7', en: 'The house where I live', emoji: '🏠', phonetic: '/ðə haʊs wer aɪ lɪv/', pt: 'A casa onde eu moro (lugar = where)', tipPt: 'Perfeito! Para lugares usamos o relativo "where".' },
-        { id: 'rel8', en: 'The car that is red', emoji: '🚗', phonetic: '/ðə kɑːr ðæt ɪz red/', pt: 'O carro que é vermelho (geral = that)', tipPt: 'Excelente! Você concluiu todos os 8 módulos de Pronomes.' },
-      ],
-    },
+  cards: [
+    pCard(
+      'Who',
+      ['Who', 'Which', 'Where', 'Whose'],
+      'Olhe a imagem (PESSOA): "A professora QUE ensina" (The teacher ___ teaches). Qual relativo usamos?',
+      'Conectando uma PESSOA (The teacher ___ teaches)',
+      'Que / Quem (relativo para pessoas)',
+      'rú',
+      '/huː/',
+      'The teacher who teaches English is kind.',
+      'A professora que ensina inglês é gentil.',
+      '👩‍🏫',
+      'smiling female teacher explaining at classroom whiteboard real photo'
+    ),
+    pCard(
+      'Which',
+      ['Which', 'Who', 'Where', 'Whose'],
+      'Olhe a imagem (OBJETO): "A chave QUE abre a porta" (The key ___ opens the door). Qual relativo usamos?',
+      'Conectando um OBJETO (The key ___ opens)',
+      'Que / O qual (relativo para objetos ou animais)',
+      'uítch',
+      '/wɪtʃ/',
+      'The key which opens the door is metal.',
+      'A chave que abre a porta é de metal.',
+      '🔑',
+      'metal key inserted in wooden door lock closeup real photo'
+    ),
+    pCard(
+      'Where',
+      ['Where', 'Who', 'Which', 'What'],
+      'Olhe a imagem (LUGAR): "A casa ONDE eu moro" (The house ___ I live). Qual relativo usamos?',
+      'Conectando um LUGAR (The house ___ I live)',
+      'Onde / Em que (relativo para lugares)',
+      'uér',
+      '/wer/',
+      'This is the house where I live.',
+      'Esta é a casa onde eu moro.',
+      '🏡',
+      'cozy family house with green garden exterior real photo'
+    ),
+    pCard(
+      'That',
+      ['That', 'Where', 'Who', 'Whose'],
+      'Olhe a imagem (forma curinga para objetos): "O carro QUE é vermelho" (The car ___ is red). Qual relativo usamos?',
+      'Forma geral/curinga (The car ___ is red)',
+      'Que (relativo geral para pessoas ou coisas)',
+      'dét',
+      '/ðæt/',
+      'The car that is red is fast.',
+      'O carro que é vermelho é rápido.',
+      '🚗',
+      'bright red modern car driving on street real photo'
+    ),
+    pCard(
+      'Who',
+      ['Who', 'Which', 'Where', 'What'],
+      'Olhe a imagem (PESSOA): "O médico QUE me ajudou" (The doctor ___ helped me). Qual relativo usamos?',
+      'Conectando uma PESSOA (The doctor ___ helped me)',
+      'Que / Quem (relativo para pessoas)',
+      'rú',
+      '/huː/',
+      'The doctor who helped me is very good.',
+      'O médico que me ajudou é muito bom.',
+      '🩺',
+      'smiling doctor helping patient clinic real photo'
+    ),
+    pCard(
+      'Which',
+      ['Which', 'Who', 'Where', 'Whose'],
+      'Olhe a imagem (OBJETO): "O livro QUE eu li" (The book ___ I read). Qual relativo usamos?',
+      'Conectando um OBJETO (The book ___ I read)',
+      'Que / O qual (relativo para objetos)',
+      'uítch',
+      '/wɪtʃ/',
+      'The book which I read is great.',
+      'O livro que eu li é ótimo.',
+      '📘',
+      'open hardcover book on wooden table real photo'
+    ),
+    pCard(
+      'Where',
+      ['Where', 'Who', 'Which', 'Whose'],
+      'Olhe a imagem (LUGAR): "A escola ONDE eu estudo" (The school ___ I study). Qual relativo usamos?',
+      'Conectando um LUGAR (The school ___ I study)',
+      'Onde (relativo para lugares)',
+      'uér',
+      '/wer/',
+      'That is the school where I study.',
+      'Aquela é a escola onde eu estudo.',
+      '🏫',
+      'modern school building entrance exterior sunny real photo'
+    ),
+    pCard(
+      'That',
+      ['That', 'Where', 'Who', 'Whose'],
+      'Olhe a imagem (forma geral): "O pão QUE eu comprei" (The bread ___ I bought). Qual relativo usamos?',
+      'Forma geral/curinga (The bread ___ I bought)',
+      'Que (relativo geral)',
+      'dét',
+      '/ðæt/',
+      'The bread that I bought is warm.',
+      'O pão que eu comprei está quentinho.',
+      '🍞',
+      'fresh baked golden bread loaf closeup real photo'
+    ),
   ],
 };
 
@@ -1118,21 +1782,40 @@ function makeVocabularyPhase(theme, phaseNumber) {
 
 function makePronounPhase(pronounModule, phaseNumber) {
   const phaseId = `w0-p${phaseNumber}`;
-  const exercises = pronounModule.boards.map((b, idx) => ({
-    id: `${phaseId}-pron-${idx + 1}`,
-    type: 'pair-match',
-    conceptTitle: b.conceptTitle,
-    conceptHeader: b.conceptHeader,
-    teacherAudioPt: b.teacherAudioPt,
-    prompt: b.prompt,
-    pairs: b.pairs.map((p) => ({
-      ...p,
-      id: `${phaseId}-b${idx + 1}-${p.id}`,
-    })),
-    correctAnswer: 'ALL_PAIRS_MATCHED',
-    explanation: b.explanation,
-    skillCategory: 'grammar',
-  }));
+  const slotPattern = [1, 3, 2, 0, 2, 1, 3, 0];
+
+  const exercises = pronounModule.cards.map((c, idx) => {
+    const distractors = deterministicShuffle(
+      c.options.filter((o) => o !== c.answer),
+      phaseNumber * 173 + idx * 31 + 11
+    );
+    const targetSlot = slotPattern[(idx + phaseNumber) % slotPattern.length] % c.options.length;
+    const orderedOptions = [...distractors];
+    orderedOptions.splice(targetSlot, 0, c.answer);
+
+    return {
+      id: `${phaseId}-pron-${idx + 1}`,
+      type: 'multiple-choice',
+      pronounThemeKey: pronounModule.pronounThemeKey,
+      conceptTitle: pronounModule.conceptTitle,
+      conceptHeader: pronounModule.conceptHeader,
+      teacherAudioPt: pronounModule.teacherAudioPt,
+      prompt: c.prompt,
+      visualEmoji: c.emoji,
+      visualImageUrl: c.visualImageUrl,
+      visualCaption: c.visualCaption,
+      audioPhrase: c.answer,
+      options: orderedOptions,
+      correctAnswer: c.answer,
+      translationPt: c.translationPt,
+      simplePronunciation: c.simplePronunciation,
+      phoneticHint: `"${c.simplePronunciation}" • ${c.phonetic}`,
+      contextSentence: c.exampleEn,
+      contextSentencePt: c.examplePt,
+      explanation: `${c.answer} ("${c.simplePronunciation}") = ${c.translationPt}. Exemplo: "${c.exampleEn}" (${c.examplePt})`,
+      skillCategory: 'grammar',
+    };
+  });
 
   return {
     id: phaseId,

@@ -80,10 +80,47 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         });
     }
 
+    private void stopAllAudioImmediately() {
+        try {
+            pendingSpeech = null;
+            if (tts != null) {
+                tts.stop();
+            }
+        } catch (Exception ignored) {
+        }
+        runOnUiThread(() -> {
+            try {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    String js = "window.dispatchEvent(new CustomEvent('lingo-stop-audio')); document.querySelectorAll('audio, video').forEach(function(el){ try { el.pause(); el.currentTime = 0; } catch(e){} });";
+                    getBridge().getWebView().evaluateJavascript(js, null);
+                }
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         syncWebNightMode();
+    }
+
+    @Override
+    public void onPause() {
+        stopAllAudioImmediately();
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        stopAllAudioImmediately();
+        super.onStop();
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        stopAllAudioImmediately();
+        super.onUserLeaveHint();
     }
 
     @Override

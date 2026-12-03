@@ -78,6 +78,10 @@ export interface Exercise {
   audioPhrase?: string;
   visualEmoji?: string;
   visualImageUrl?: string;
+  visualCaption?: string;
+  pronounThemeKey?: string;
+  simplePronunciation?: string;
+  translationPt?: string;
   options?: string[];
   visualOptions?: VisualOption[];
   correctAnswer: string;

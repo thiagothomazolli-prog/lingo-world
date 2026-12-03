@@ -5,8 +5,8 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const token = process.env.GITHUB_TOKEN;
 const repo = 'thiagothomazolli-prog/lingo-world';
-const tag = 'v1.22.0';
-const releaseName = 'Lingo World v1.22.0 - Imagens em Tamanho Máximo e Total Destaque nos Cards (Auto-Zoom, 600x600 Smart Crop e Cards Gigantes)';
+const tag = 'v1.23.0';
+const releaseName = 'Lingo World v1.23.0 - Áudio Para Imediatamente ao Sair/Minimizar, Explicação Sem Repetição e Cards Visuais em Todos os Pronomes';
 
 async function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -22,9 +22,9 @@ async function getLatestCompletedRun() {
       }
     });
     const data = await res.json();
-    const latestRun = data.workflow_runs && data.workflow_runs.find(r => r.head_commit?.message?.startsWith('v1.22.0'));
+    const latestRun = data.workflow_runs && data.workflow_runs.find(r => r.head_commit?.message?.startsWith('v1.23.0'));
     if (!latestRun) {
-      console.log('Waiting for v1.22.0 workflow run to appear...');
+      console.log('Waiting for v1.23.0 workflow run to appear...');
       await sleep(5000);
       continue;
     }
@@ -98,7 +98,7 @@ async function run() {
   const rootDir = path.resolve(__dirname, '..');
   const zipPath = path.join(rootDir, 'app-debug.zip');
   const extractDir = path.join(rootDir, 'extracted_apk');
-  const apkOutPath = path.join(rootDir, 'LingoWorld-v1.22.0.apk');
+  const apkOutPath = path.join(rootDir, 'LingoWorld-v1.23.0.apk');
 
   fs.writeFileSync(zipPath, buffer);
   console.log('Downloaded app-debug.zip, size:', buffer.length);
@@ -118,19 +118,19 @@ async function run() {
 
   fs.copyFileSync(path.join(extractDir, apkName), apkOutPath);
   const apkStats = fs.statSync(apkOutPath);
-  console.log(`Found APK: LingoWorld-v1.22.0.apk (${(apkStats.size / (1024 * 1024)).toFixed(2)} MB)`);
+  console.log(`Found APK: LingoWorld-v1.23.0.apk (${(apkStats.size / (1024 * 1024)).toFixed(2)} MB)`);
 
   console.log('4. Creating GitHub Release', tag);
-  const body = `## 🚀 Lingo World v1.22.0 — Imagens no Maior Tamanho Possível e em Total Destaque nos Cards
+  const body = `## 🚀 Lingo World v1.23.0 — Áudio Para Imediatamente ao Sair/Minimizar, Explicação Sem Repetição e Cards Visuais em Todas as Lições de Pronomes
 
 ### ✨ Principais Melhorias desta Versão:
-- **🔍 Auto-Zoom + Recorte Inteligente 600×600 das Imagens nos Cards (\`VocabIllustration.tsx\`):**
-  - Todas as URLs de fotos agora usam recorte inteligente 600×600 centrado no objeto (\`&w=600&h=600&c=7&rs=1&p=0\`).
-  - Adicionado detector automático em Canvas (\`autoZoomAndCleanImage\`) + zoom de destaque (\`scale-[1.12] object-cover\`) que remove automaticamente as sobras de bordas brancas das fotos de estúdio para que o objeto ocupe **95% a 100% do card**.
-- **🖼️ Cards da Grade 2×2 Muito Maiores (\`h-[205px] sm:h-[260px]\`):**
-  - Compactado o cabeçalho superior do exercício para liberar espaço vertical na tela do celular e ampliada a altura de cada um dos 4 cards da grade de \`148px\` para **\`205px\` no celular e \`260px\` em telas maiores** (quase o dobro de área visual para cada imagem).
-- **🌟 Imagem Gigante em Destaque no Card da Resposta (\`h-[285px] sm:h-[345px]\`):**
-  - Ao confirmar a resposta em **Verificar**, a barra superior se recolhe e a imagem dentro do Card da Resposta passa de \`175px\` para **\`285px\` no celular e \`345px\` em telas maiores**, mantendo o card 100% completo na tela com botão de áudio integrado, pronúncia simplificada, tradução e frase de exemplo.`;
+- **🔇 Parada Imediata do Áudio ao Sair da Lição ou Minimizar o App (\`MainActivity.java\`, \`storage.ts\`, \`PhaseModal.tsx\`):**
+  - Ao fechar a lição (\`X\`), voltar ao mapa, concluir a prova ou minimizar o aplicativo no celular (\`onPause\`, \`onStop\`, \`onUserLeaveHint\`, \`visibilitychange\`, \`pagehide\` e \`blur\`), qualquer áudio em reprodução (voz da professora ou pronúncia em inglês) é interrompido e liberado imediatamente.
+  - Adicionado botão **"Parar"** no cabeçalho da professora enquanto o áudio está tocando.
+- **🎧 Áudio de Explicação Sem Repetição:**
+  - Quando a próxima pergunta da lição pertence ao **mesmo tema de pronomes**, o áudio da explicação **não é repetido automaticamente** (toca apenas uma vez por tema). O cabeçalho fica compacto para dar espaço máximo ao card, mantendo os botões **"Ler dica"** e **"Ouvir"** caso o aluno queira revisar.
+- **🖼️ Cards Visuais de Exemplo em TODAS as 8 Lições de Pronomes:**
+  - Todas as 8 famílias de pronomes (**1. Pessoais, 2. Tratamento, 3. Possessivos, 4. Demonstrativos, 5. Reflexivos, 6. Interrogativos, 7. Indefinidos e 8. Relativos**) agora usam **cards fotográficos grandes de exemplo** (ex.: foto de um homem/garoto para identificar \`He\`, mulher/garota para \`She\`, cachorro/casa para \`It\`, família para \`We\`, médico para \`Dr.\`, maçã na mão para \`This\`, árvore ao longe para \`That\`, espelho para \`Myself\`, etc.) com 4 opções de pronome e Card Completo da Resposta ao confirmar!`;
 
   const releaseRes = await fetch(`https://api.github.com/repos/${repo}/releases`, {
     method: 'POST',
@@ -156,9 +156,9 @@ async function run() {
   }
   console.log('Release created:', releaseData.id, releaseData.html_url);
 
-  console.log('5. Uploading LingoWorld-v1.22.0.apk to release...');
+  console.log('5. Uploading LingoWorld-v1.23.0.apk to release...');
   const apkBuffer = fs.readFileSync(apkOutPath);
-  const uploadUrl = `https://uploads.github.com/repos/${repo}/releases/${releaseData.id}/assets?name=LingoWorld-v1.22.0.apk`;
+  const uploadUrl = `https://uploads.github.com/repos/${repo}/releases/${releaseData.id}/assets?name=LingoWorld-v1.23.0.apk`;
 
   const uploadRes = await fetch(uploadUrl, {
     method: 'POST',
@@ -174,7 +174,7 @@ async function run() {
   const assetData = await uploadRes.json();
   console.log('Asset uploaded successfully!', assetData.browser_download_url);
   console.log('\n=======================================');
-  console.log('DOWNLOAD LINK:', `https://github.com/${repo}/releases/download/${tag}/LingoWorld-v1.22.0.apk`);
+  console.log('DOWNLOAD LINK:', `https://github.com/${repo}/releases/download/${tag}/LingoWorld-v1.23.0.apk`);
   console.log('=======================================\n');
 }
 

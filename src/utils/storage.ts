@@ -140,6 +140,7 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 let activeAudioElement: HTMLAudioElement | null = null;
+const activeAudioPool = new Set<HTMLAudioElement>();
 let speakingSafetyTimeout: ReturnType<typeof setTimeout> | null = null;
 let currentSpeechSessionId = 0;
 const preloadedAudioCache = new Map<string, string>();
@@ -149,7 +150,7 @@ function notifyAudioExecuted(): void {
   window.dispatchEvent(new CustomEvent('lingo-tts-played'));
 }
 
-function setSpeakingState(speaking: boolean): void {
+function setSpeakingState(speaking: boolean, maxDurationMs = 8000): void {
   if (typeof window === 'undefined') return;
   if (speakingSafetyTimeout) {
     clearTimeout(speakingSafetyTimeout);
@@ -162,22 +163,35 @@ function setSpeakingState(speaking: boolean): void {
   if (speaking) {
     speakingSafetyTimeout = setTimeout(() => {
       window.dispatchEvent(new CustomEvent('lingo-tts-state', { detail: { speaking: false } }));
-    }, 5000);
+    }, maxDurationMs);
   }
+}
+
+function destroyAudioElement(el: HTMLAudioElement | null): void {
+  if (!el) return;
+  try {
+    el.onplaying = null;
+    el.onended = null;
+    el.onerror = null;
+    el.pause();
+    el.currentTime = 0;
+    el.removeAttribute('src');
+    el.load();
+  } catch {
+    // ignore
+  }
+  activeAudioPool.delete(el);
 }
 
 export function stopSpeaking(): void {
   currentSpeechSessionId++;
   if (activeAudioElement) {
-    try {
-      activeAudioElement.onplaying = null;
-      activeAudioElement.onended = null;
-      activeAudioElement.onerror = null;
-      activeAudioElement.pause();
-    } catch {
-      // ignore
-    }
+    destroyAudioElement(activeAudioElement);
     activeAudioElement = null;
+  }
+  if (activeAudioPool.size > 0) {
+    Array.from(activeAudioPool).forEach((el) => destroyAudioElement(el));
+    activeAudioPool.clear();
   }
   const androidTTS = (window as any).AndroidTTS;
   if (androidTTS && typeof androidTTS.stop === 'function') {
@@ -195,6 +209,18 @@ export function stopSpeaking(): void {
     }
   }
   setSpeakingState(false);
+}
+
+// Automatically stop all audio immediately when minimizing the app, switching tabs, or leaving the screen
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopSpeaking();
+    }
+  });
+  window.addEventListener('pagehide', () => stopSpeaking());
+  window.addEventListener('blur', () => stopSpeaking());
+  window.addEventListener('lingo-stop-audio', () => stopSpeaking());
 }
 
 function getHumanUsAudioUrls(textToSpeak: string, gender: 'male' | 'female'): string[] {
@@ -346,6 +372,7 @@ export function speakText(
       };
 
       try {
+        if (document.hidden || sessionId !== currentSpeechSessionId) return;
         const audio = new Audio();
         (audio as any).referrerPolicy = 'no-referrer';
         audio.src = urls[urlIndex];
@@ -355,34 +382,35 @@ export function speakText(
           (audio as any).preservesPitch = true;
         }
         activeAudioElement = audio;
+        activeAudioPool.add(audio);
 
         // If stream does not start within 1400ms, immediately fall back to next source / AndroidTTS
         startTimeout = setTimeout(() => {
-          try {
-            audio.onplaying = null;
-            audio.onended = null;
-            audio.onerror = null;
-            audio.pause();
-          } catch {
-            // ignore
-          }
+          destroyAudioElement(audio);
+          if (activeAudioElement === audio) activeAudioElement = null;
           triggerNext();
         }, 1400);
 
         audio.onplaying = () => {
           clearStartTimer();
-          if (sessionId === currentSpeechSessionId) {
-            setSpeakingState(true);
+          if (document.hidden || sessionId !== currentSpeechSessionId) {
+            destroyAudioElement(audio);
+            return;
           }
+          setSpeakingState(true, 10000);
         };
         audio.onended = () => {
           clearStartTimer();
+          activeAudioPool.delete(audio);
+          if (activeAudioElement === audio) activeAudioElement = null;
           if (sessionId === currentSpeechSessionId) {
             notifyAudioExecuted();
             setSpeakingState(false);
           }
         };
         audio.onerror = () => {
+          activeAudioPool.delete(audio);
+          if (activeAudioElement === audio) activeAudioElement = null;
           triggerNext();
         };
 
@@ -432,23 +460,31 @@ export function speakTeacherExplanationPt(audioUrlOrText: string): void {
   }
 
   try {
+    if (document.hidden) return;
     const audio = new Audio(wavUrl);
     audio.volume = 1.0;
     audio.playbackRate = 1.0;
     activeAudioElement = audio;
+    activeAudioPool.add(audio);
 
     audio.onplaying = () => {
-      if (sessionId === currentSpeechSessionId) {
-        setSpeakingState(true);
+      if (document.hidden || sessionId !== currentSpeechSessionId) {
+        destroyAudioElement(audio);
+        return;
       }
+      setSpeakingState(true, 30000);
     };
     audio.onended = () => {
+      activeAudioPool.delete(audio);
+      if (activeAudioElement === audio) activeAudioElement = null;
       if (sessionId === currentSpeechSessionId) {
         notifyAudioExecuted();
         setSpeakingState(false);
       }
     };
     audio.onerror = () => {
+      activeAudioPool.delete(audio);
+      if (activeAudioElement === audio) activeAudioElement = null;
       if (sessionId === currentSpeechSessionId) {
         notifyAudioExecuted();
         setSpeakingState(false);
@@ -458,6 +494,8 @@ export function speakTeacherExplanationPt(audioUrlOrText: string): void {
     const p = audio.play();
     if (p !== undefined) {
       p.catch(() => {
+        activeAudioPool.delete(audio);
+        if (activeAudioElement === audio) activeAudioElement = null;
         if (sessionId === currentSpeechSessionId) {
           setSpeakingState(false);
         }

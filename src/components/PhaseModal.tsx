@@ -168,6 +168,7 @@ interface WrongExamItem {
   translationPt: string;
   selectedWrong?: string;
   emoji?: string;
+  imageUrl?: string;
   phoneticHint?: string;
 }
 
@@ -210,7 +211,9 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
   const [pairMatchTip, setPairMatchTip] = useState<string>('');
   const [pairExerciseHadMistake, setPairExerciseHadMistake] = useState(false);
   const [shuffledRightPairs, setShuffledRightPairs] = useState<AssociativePair[]>([]);
+  const [showFullConceptOnRepeat, setShowFullConceptOnRepeat] = useState(false);
   const lastAutoSpokenIndexRef = useRef<number>(-1);
+  const spokenTeacherThemesRef = useRef<Set<string>>(new Set());
 
   const currentExercise: Exercise | undefined = exerciseQueue[currentExerciseIndex];
   const isReviewStage = false;
@@ -219,6 +222,55 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
     ? getExerciseVoiceGender(currentExercise.id, currentExerciseIndex)
     : 'female';
 
+  const getTeacherThemeKey = (ex?: Exercise): string => {
+    if (!ex) return '';
+    return ex.pronounThemeKey || ex.teacherAudioPt || ex.conceptTitle || ex.conceptHeader || '';
+  };
+
+  const isPronounCardExercise = (ex?: Exercise): boolean =>
+    Boolean(ex && ex.visualImageUrl && ex.options && ex.options.length > 0 && (!ex.visualOptions || ex.visualOptions.length === 0));
+
+  const isSameThemeAsPrevious = Boolean(
+    currentExercise &&
+      currentExerciseIndex > 0 &&
+      getTeacherThemeKey(currentExercise) &&
+      getTeacherThemeKey(currentExercise) === getTeacherThemeKey(exerciseQueue[currentExerciseIndex - 1])
+  );
+
+  const handleCloseModal = () => {
+    stopSpeaking();
+    onClose();
+  };
+
+  const triggerAutoAudioForExercise = (ex: Exercise | undefined, idx: number) => {
+    // Sempre para qualquer áudio anterior imediatamente ao mudar de questão
+    stopSpeaking();
+    if (!ex || user.autoSpeak === false) return;
+
+    if (ex.teacherAudioPt || ex.conceptHeader) {
+      const themeKey = getTeacherThemeKey(ex);
+      // Nunca repete a explicação automaticamente se a questão pertence ao mesmo tema já explicado
+      if (themeKey && !spokenTeacherThemesRef.current.has(themeKey)) {
+        spokenTeacherThemesRef.current.add(themeKey);
+        speakTeacherExplanationPt(ex.teacherAudioPt || ex.conceptHeader || '');
+      }
+      return;
+    }
+
+    const phrase = getSpokenPhraseForExercise(ex);
+    const gender = getExerciseVoiceGender(ex.id, idx);
+    if (phrase) {
+      speakText(phrase, 'en-US', user.speechSpeed, gender);
+    }
+  };
+
+  // Garante que ao sair da lição / desmontar o modal qualquer áudio pare imediatamente
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
   // Preload first 3 exercises' audio and real photos as soon as the modal opens (during theory screen)
   useEffect(() => {
     const initialSlice = exerciseQueue.slice(0, 3);
@@ -226,9 +278,17 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
     initialSlice.forEach((ex, idx) => {
       const gender = getExerciseVoiceGender(ex.id, idx);
       const spoken = getSpokenPhraseForExercise(ex);
-      if (spoken) preloadExerciseAudio([spoken], gender);
+      if (spoken && !ex.teacherAudioPt) preloadExerciseAudio([spoken], gender);
       if (ex.visualOptions) {
         ex.visualOptions.forEach((v) => wordsToPreload.push(v.text));
+      } else if (ex.visualImageUrl) {
+        try {
+          const img = new Image();
+          (img as any).referrerPolicy = 'no-referrer';
+          img.src = ex.visualImageUrl;
+        } catch {
+          // ignore
+        }
       } else if (spoken) {
         wordsToPreload.push(spoken);
       }
@@ -285,9 +345,10 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
   useEffect(() => {
     if (step === 'exercise' && currentExercise) {
       preparePairMatchForExercise(currentExercise);
+      setShowFullConceptOnRepeat(false);
 
       const phraseToSpeak = getSpokenPhraseForExercise(currentExercise);
-      if (phraseToSpeak && currentExercise.type !== 'pair-match') {
+      if (phraseToSpeak && currentExercise.type !== 'pair-match' && !currentExercise.teacherAudioPt) {
         preloadExerciseAudio([phraseToSpeak], exerciseVoiceGender);
       }
 
@@ -298,6 +359,14 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
         if (!ex) continue;
         if (ex.visualOptions) {
           ex.visualOptions.forEach((v) => upcomingWords.push(v.text));
+        } else if (ex.visualImageUrl) {
+          try {
+            const img = new Image();
+            (img as any).referrerPolicy = 'no-referrer';
+            img.src = ex.visualImageUrl;
+          } catch {
+            // ignore
+          }
         } else if (ex.type !== 'pair-match') {
           upcomingWords.push(getSpokenPhraseForExercise(ex));
         }
@@ -307,13 +376,9 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
       }
 
       // If not already triggered synchronously by button click, trigger now
-      if (user.autoSpeak !== false && lastAutoSpokenIndexRef.current !== currentExerciseIndex) {
+      if (lastAutoSpokenIndexRef.current !== currentExerciseIndex) {
         lastAutoSpokenIndexRef.current = currentExerciseIndex;
-        if (currentExercise.type === 'pair-match' && (currentExercise.teacherAudioPt || currentExercise.conceptHeader)) {
-          speakTeacherExplanationPt(currentExercise.teacherAudioPt || currentExercise.conceptHeader || '');
-        } else if (phraseToSpeak) {
-          speakText(phraseToSpeak, 'en-US', user.speechSpeed, exerciseVoiceGender);
-        }
+        triggerAutoAudioForExercise(currentExercise, currentExerciseIndex);
       }
 
       // Unlock the "Ver palavra em inglês" button after the first audio execution completes (or after 950ms safety timer)
@@ -327,9 +392,11 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
 
   const handleStartExercise = () => {
     const firstEx = exerciseQueue[0];
+    spokenTeacherThemesRef.current.clear();
     preparePairMatchForExercise(firstEx);
     setHasPlayedAudioOnce(false);
     setShowWrittenWord(false);
+    setShowFullConceptOnRepeat(false);
     setSelectedOption(null);
     setSelectedWords([]);
     setFillBlankInput('');
@@ -340,17 +407,9 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
     setStep('exercise');
 
     // Speak synchronously inside the user gesture so Exercise 1 always plays immediately
-    if (firstEx && user.autoSpeak !== false) {
+    if (firstEx) {
       lastAutoSpokenIndexRef.current = 0;
-      if (firstEx.type === 'pair-match' && (firstEx.teacherAudioPt || firstEx.conceptHeader)) {
-        speakTeacherExplanationPt(firstEx.teacherAudioPt || firstEx.conceptHeader || '');
-      } else {
-        const phrase = getSpokenPhraseForExercise(firstEx);
-        const gender = getExerciseVoiceGender(firstEx.id, 0);
-        if (phrase) {
-          speakText(phrase, 'en-US', user.speechSpeed, gender);
-        }
-      }
+      triggerAutoAudioForExercise(firstEx, 0);
     }
   };
 
@@ -458,11 +517,12 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
         {
           questionNumber: currentExerciseIndex + 1,
           word: targetVisual?.label || currentExercise.correctAnswer,
-          translationPt: targetVisual?.translationPt || currentExercise.contextSentencePt || '',
+          translationPt: targetVisual?.translationPt || currentExercise.translationPt || currentExercise.contextSentencePt || '',
           selectedWrong: wrongVisual
             ? `${wrongVisual.label || wrongVisual.text}${wrongVisual.translationPt ? ` (${wrongVisual.translationPt})` : ''}`
             : selectedOption || selectedWords.join(' ') || fillBlankInput || 'Não respondido',
           emoji: targetVisual?.emoji || currentExercise.visualEmoji,
+          imageUrl: currentExercise.visualImageUrl,
           phoneticHint: currentExercise.phoneticHint,
         },
       ]);
@@ -573,6 +633,7 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
   const handleRestartExam = () => {
     sfx.playTap();
     stopSpeaking();
+    spokenTeacherThemesRef.current.clear();
     const freshQueue = randomizeExerciseQueue(phase.exercises);
     const firstEx = freshQueue[0];
     preparePairMatchForExercise(firstEx);
@@ -583,6 +644,7 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
     setCurrentExerciseIndex(0);
     setHasPlayedAudioOnce(false);
     setShowWrittenWord(false);
+    setShowFullConceptOnRepeat(false);
     setSelectedOption(null);
     setSelectedWords([]);
     setFillBlankInput('');
@@ -592,28 +654,22 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
     setSpokenResult('');
     setStep('exercise');
 
-    if (firstEx && user.autoSpeak !== false) {
+    if (firstEx) {
       lastAutoSpokenIndexRef.current = 0;
-      if (firstEx.type === 'pair-match' && (firstEx.teacherAudioPt || firstEx.conceptHeader)) {
-        speakTeacherExplanationPt(firstEx.teacherAudioPt || firstEx.conceptHeader || '');
-      } else {
-        const phrase = getSpokenPhraseForExercise(firstEx);
-        const gender = getExerciseVoiceGender(firstEx.id, 0);
-        if (phrase) {
-          speakText(phrase, 'en-US', user.speechSpeed, gender);
-        }
-      }
+      triggerAutoAudioForExercise(firstEx, 0);
     }
   };
 
   const handleNextExercise = () => {
     sfx.playTap();
+    stopSpeaking();
     if (currentExerciseIndex < exerciseQueue.length - 1) {
       const nextIndex = currentExerciseIndex + 1;
       const nextEx = exerciseQueue[nextIndex];
       preparePairMatchForExercise(nextEx);
       setHasPlayedAudioOnce(false);
       setShowWrittenWord(false);
+      setShowFullConceptOnRepeat(false);
       setSelectedOption(null);
       setSelectedWords([]);
       setFillBlankInput('');
@@ -623,18 +679,10 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
       setSpokenResult('');
       setCurrentExerciseIndex(nextIndex);
 
-      // Speak synchronously inside the user gesture so every transition plays reliably
-      if (nextEx && user.autoSpeak !== false) {
+      // Speak synchronously inside the user gesture (never repeats teacher explanation for same theme)
+      if (nextEx) {
         lastAutoSpokenIndexRef.current = nextIndex;
-        if (nextEx.type === 'pair-match' && (nextEx.teacherAudioPt || nextEx.conceptHeader)) {
-          speakTeacherExplanationPt(nextEx.teacherAudioPt || nextEx.conceptHeader || '');
-        } else {
-          const phrase = getSpokenPhraseForExercise(nextEx);
-          const gender = getExerciseVoiceGender(nextEx.id, nextIndex);
-          if (phrase) {
-            speakText(phrase, 'en-US', user.speechSpeed, gender);
-          }
-        }
+        triggerAutoAudioForExercise(nextEx, nextIndex);
       }
     } else {
       const totalQ = Math.max(1, exerciseQueue.length);
@@ -673,7 +721,7 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
       {/* 🟢 Top Navigation Bar estilo Duolingo */}
       <header className="shrink-0 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 border-b border-slate-200/80 bg-white flex items-center justify-between gap-3">
         <button
-          onClick={onClose}
+          onClick={handleCloseModal}
           className="p-2 text-slate-400 hover:text-slate-700 rounded-full transition-colors active:scale-95"
           title="Fechar"
         >
@@ -768,8 +816,8 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
       {step === 'exercise' && currentExercise && (
         <main className="flex-1 overflow-y-auto px-2.5 sm:px-4 py-2 sm:py-3 max-w-xl w-full mx-auto flex flex-col justify-between">
           <div className="space-y-2 sm:space-y-3">
-            {/* Exercise Skill Badge (oculto após confirmar resposta nos cards visuais para dar máximo destaque à imagem da resposta) */}
-            {!(hasAnswered && currentExercise.visualOptions && currentExercise.visualOptions.length > 0) && (
+            {/* Exercise Skill Badge (oculto após confirmar resposta nos cards visuais ou cards de pronomes para dar máximo destaque à imagem da resposta) */}
+            {!(hasAnswered && ((currentExercise.visualOptions && currentExercise.visualOptions.length > 0) || isPronounCardExercise(currentExercise))) && (
               <div className="flex items-center justify-between px-0.5">
                 <span className={`text-[11px] font-black uppercase tracking-wider ${isReviewStage ? 'text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full' : 'text-slate-400'}`}>
                   {isReviewStage
@@ -782,12 +830,12 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
               </div>
             )}
 
-            {/* Cabeçalho Explicativo Didático da Professora (somente nos exercícios de Pronomes) */}
-            {currentExercise.conceptHeader && (
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-sky-50/80 to-slate-50 dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 border-2 border-indigo-200/90 dark:border-indigo-800 shadow-xs space-y-2">
+            {/* Cabeçalho Explicativo Didático da Professora (somente nos exercícios de Pronomes; compacto nas perguntas seguintes do mesmo tema e oculto ao exibir o card da resposta) */}
+            {currentExercise.conceptHeader && !(hasAnswered && isPronounCardExercise(currentExercise)) && (
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-indigo-50 via-sky-50/80 to-slate-50 dark:from-slate-900 dark:via-indigo-950/60 dark:to-slate-900 border-2 border-indigo-200/90 dark:border-indigo-800 shadow-xs space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xl shrink-0">👩‍🏫</span>
+                    <span className="text-lg shrink-0">👩‍🏫</span>
                     <div className="min-w-0">
                       <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">
                         Explicação Didática da Professora
@@ -799,33 +847,52 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
                       )}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speakTeacherExplanationPt(currentExercise.teacherAudioPt || currentExercise.conceptHeader || '')
-                    }
-                    className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-2xs flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-transform"
-                    title="Ouvir a explicação didática da professora"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>Ouvir Professora</span>
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isSameThemeAsPrevious && (
+                      <button
+                        type="button"
+                        onClick={() => setShowFullConceptOnRepeat((prev) => !prev)}
+                        className="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 font-bold text-[11px] cursor-pointer"
+                      >
+                        {showFullConceptOnRepeat ? 'Ocultar' : 'Ler dica'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isSpeaking) {
+                          stopSpeaking();
+                        } else {
+                          speakTeacherExplanationPt(currentExercise.teacherAudioPt || currentExercise.conceptHeader || '');
+                        }
+                      }}
+                      className={`px-2.5 py-1.5 rounded-xl text-white font-black text-xs shadow-2xs flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-transform ${
+                        isSpeaking ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'
+                      }`}
+                      title={isSpeaking ? 'Parar áudio da professora' : 'Ouvir a explicação didática da professora'}
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>{isSpeaking ? 'Parar' : 'Ouvir'}</span>
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {currentExercise.conceptHeader}
-                </p>
+                {(!isSameThemeAsPrevious || showFullConceptOnRepeat) && (
+                  <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                    {currentExercise.conceptHeader}
+                  </p>
+                )}
               </div>
             )}
 
-            {/* Exercise Prompt (oculto após confirmar resposta nos cards visuais para o card da resposta aparecer 100% completo na tela) */}
-            {!(hasAnswered && currentExercise.visualOptions && currentExercise.visualOptions.length > 0) && (
+            {/* Exercise Prompt (oculto após confirmar resposta nos cards visuais ou cards de pronomes para o card da resposta aparecer 100% completo na tela) */}
+            {!(hasAnswered && ((currentExercise.visualOptions && currentExercise.visualOptions.length > 0) || isPronounCardExercise(currentExercise))) && (
               <h2 className="text-sm sm:text-lg font-black text-slate-800 dark:text-slate-100 tracking-tight leading-tight px-0.5">
                 {currentExercise.prompt.replace(/\*\*+/g, '')}
               </h2>
             )}
 
-            {/* Visual Associative Learning Card (quando NÃO for exercício de cartões visuais) */}
-            {currentExercise.visualEmoji && (!currentExercise.visualOptions || currentExercise.visualOptions.length === 0) && (
+            {/* Visual Associative Learning Card (quando NÃO for exercício de cartões visuais nem card visual de pronomes) */}
+            {currentExercise.visualEmoji && (!currentExercise.visualOptions || currentExercise.visualOptions.length === 0) && !isPronounCardExercise(currentExercise) && (
               <div className="flex items-center justify-center py-1">
                 {getRealVocabPhotoUrl(getSpokenPhraseForExercise(currentExercise)) ? (
                   <div className="w-56 sm:w-64 h-48 sm:h-56 rounded-2xl bg-white border-2 border-indigo-100 shadow-xs overflow-hidden flex items-center justify-center">
@@ -1027,7 +1094,7 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
                   </div>
                 )}
               </div>
-            ) : currentExercise.type === 'pair-match' ? null : (
+            ) : currentExercise.type === 'pair-match' || isPronounCardExercise(currentExercise) ? null : (
               <div className="space-y-2.5">
                 {currentExercise.contextSentence && (
                   <div className="p-3.5 bg-slate-50 border-2 border-slate-200 rounded-2xl space-y-1 shadow-xs">
@@ -1240,6 +1307,181 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
                       </div>
                     );
                   })}
+                </div>
+              )
+            ) : isPronounCardExercise(currentExercise) && currentExercise.options ? (
+              hasAnswered ? (
+                /* Ao confirmar resposta na Lição de Pronomes: exibe o Card Completo da Resposta com imagem em destaque, pronome correto, pronúncia simplificada, tradução e frase de exemplo */
+                <div className="pt-0.5 pb-1 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-200">
+                  <div
+                    className={`relative w-full max-w-[430px] mx-auto overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border-3 border-b-6 shadow-xl flex flex-col items-center justify-center ${
+                      isCorrect
+                        ? 'border-emerald-500 border-b-emerald-600 ring-4 ring-emerald-200/70'
+                        : 'border-rose-500 border-b-rose-600 ring-4 ring-rose-200/60'
+                    }`}
+                  >
+                    <div
+                      className={`w-full px-3.5 py-2 flex items-center justify-center gap-2 text-xs sm:text-sm font-black uppercase tracking-wider text-center ${
+                        isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
+                      }`}
+                    >
+                      {isCorrect ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>Resposta Correta!</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>
+                            Você marcou {selectedOption} • Pronome Correto:
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="relative w-full h-[250px] sm:h-[300px] overflow-hidden bg-white">
+                      <img
+                        src={currentExercise.visualImageUrl}
+                        alt={currentExercise.correctAnswer}
+                        loading="eager"
+                        referrerPolicy="no-referrer"
+                        className="block w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div className="flex flex-col items-center justify-center text-center px-3.5 py-2.5 border-t border-slate-100 dark:border-slate-800 w-full space-y-1.5">
+                      <div className="w-full flex items-center justify-center gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            speakText(currentExercise.correctAnswer, 'en-US', user.speechSpeed, 'female')
+                          }
+                          className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs shrink-0 cursor-pointer active:scale-95"
+                          title="Ouvir pronúncia do pronome"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                        <span
+                          className={`text-2xl sm:text-3xl font-black tracking-tight leading-tight ${
+                            isCorrect ? 'text-emerald-950 dark:text-emerald-300' : 'text-slate-900 dark:text-slate-100'
+                          }`}
+                        >
+                          {currentExercise.correctAnswer}
+                        </span>
+                        {currentExercise.translationPt && (
+                          <span
+                            className={`text-sm sm:text-base font-extrabold leading-snug ${
+                              isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
+                            }`}
+                          >
+                            — {currentExercise.translationPt}
+                          </span>
+                        )}
+                      </div>
+
+                      {currentExercise.phoneticHint && (
+                        <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 px-2.5 py-0.5 rounded-xl border border-indigo-200 dark:border-indigo-800">
+                          🔊 Pronúncia: {currentExercise.phoneticHint}
+                        </span>
+                      )}
+
+                      {currentExercise.contextSentence && (
+                        <div className="w-full px-3 py-1.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2 text-left">
+                          <div className="min-w-0">
+                            <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 leading-snug">
+                              "{currentExercise.contextSentence}"
+                            </p>
+                            {currentExercise.contextSentencePt && (
+                              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 leading-snug">
+                                "{currentExercise.contextSentencePt}"
+                              </p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakText(currentExercise.contextSentence || '', 'en-US', user.speechSpeed, 'female')
+                            }
+                            className="p-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 hover:bg-indigo-200 text-indigo-700 dark:text-indigo-300 shrink-0 cursor-pointer active:scale-95"
+                            title="Ouvir frase de exemplo"
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Antes de confirmar: Card Visual de Exemplo em Destaque + Grade 2x2 de Pronomes para escolher */
+                <div className="space-y-2.5">
+                  <div className="w-full max-w-[400px] mx-auto rounded-3xl overflow-hidden border-3 border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 shadow-md">
+                    <div className="relative w-full h-[215px] sm:h-[260px] overflow-hidden bg-white">
+                      <img
+                        src={currentExercise.visualImageUrl}
+                        alt={currentExercise.visualCaption || 'Exemplo visual'}
+                        loading="eager"
+                        referrerPolicy="no-referrer"
+                        className="block w-full h-full object-cover"
+                      />
+                    </div>
+                    {currentExercise.visualCaption && (
+                      <div className="px-3 py-2 bg-indigo-50/90 dark:bg-slate-800 border-t border-indigo-100 dark:border-slate-700 flex items-center justify-center gap-1.5 text-center">
+                        {currentExercise.visualEmoji && <span className="text-base">{currentExercise.visualEmoji}</span>}
+                        <span className="text-xs sm:text-sm font-black text-indigo-950 dark:text-indigo-200">
+                          {currentExercise.visualCaption}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {currentExercise.options.map((opt, i) => {
+                      const isSelected = selectedOption === opt;
+                      const btnStyle = isSelected
+                        ? 'bg-sky-50 dark:bg-sky-950/70 border-3 border-sky-500 border-b-6 border-b-sky-600 text-sky-950 dark:text-sky-100 shadow-md scale-[1.02]'
+                        : 'bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 border-b-4 text-slate-900 dark:text-slate-100 hover:border-indigo-300';
+
+                      return (
+                        <div
+                          key={i}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => {
+                            sfx.playTap();
+                            setSelectedOption(opt);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              sfx.playTap();
+                              setSelectedOption(opt);
+                            }
+                          }}
+                          className={`p-3.5 rounded-2xl font-black text-base sm:text-lg transition-all active:translate-y-0.5 flex items-center justify-between gap-2 cursor-pointer ${btnStyle}`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                speakText(opt, 'en-US', user.speechSpeed, 'female');
+                              }}
+                              className="p-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-300 cursor-pointer shrink-0"
+                              title="Ouvir pronúncia deste pronome"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                            </button>
+                            <span className="truncate">{opt}</span>
+                          </div>
+                          <span className="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center text-[11px] font-bold shrink-0">
+                            {String.fromCharCode(65 + i)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )
             ) : (currentExercise.type === 'multiple-choice' || currentExercise.type === 'listening' || currentExercise.type === 'translate' || currentExercise.type === 'image-choice') &&
@@ -1627,7 +1869,16 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-24 h-24 rounded-xl bg-white border border-slate-100 shrink-0 overflow-hidden flex items-center justify-center">
-                            <VocabIllustration word={item.word} emoji={item.emoji} />
+                            {item.imageUrl ? (
+                              <img
+                                src={item.imageUrl}
+                                alt={item.word}
+                                referrerPolicy="no-referrer"
+                                className="block w-full h-full object-cover"
+                              />
+                            ) : (
+                              <VocabIllustration word={item.word} emoji={item.emoji} />
+                            )}
                           </div>
                           <div className="min-w-0">
                             <span className="text-[10px] font-black uppercase text-rose-600 block">
@@ -1676,7 +1927,7 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={handleCloseModal}
                       className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider rounded-2xl transition-colors cursor-pointer"
                     >
                       Voltar ao Mapa
@@ -1686,7 +1937,7 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
                   <>
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={handleCloseModal}
                       className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 border-b-4 border-b-emerald-700 active:border-b-0 active:translate-y-1 text-white font-black text-sm sm:text-base uppercase tracking-wider rounded-2xl shadow-lg transition-all cursor-pointer"
                     >
                       Continuar para o Próximo Ambiente
@@ -1707,11 +1958,13 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
           );
         })()}
 
-      {/* 🟩 Bottom Action Bar (compacta nos exercícios visuais para não criar tarja alta tampando o card) */}
+      {/* 🟩 Bottom Action Bar (compacta nos exercícios visuais e de pronomes com card para não criar tarja alta tampando o card) */}
       {step === 'exercise' && (
         <footer
           className={`shrink-0 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t transition-colors ${
-            !hasAnswered || (currentExercise?.visualOptions && currentExercise.visualOptions.length > 0)
+            !hasAnswered ||
+            (currentExercise?.visualOptions && currentExercise.visualOptions.length > 0) ||
+            isPronounCardExercise(currentExercise)
               ? 'bg-white border-slate-200'
               : isCorrect
               ? 'bg-emerald-100 border-emerald-300'
@@ -1719,7 +1972,9 @@ export const PhaseModal: React.FC<PhaseModalProps> = ({
           }`}
         >
           <div className="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            {hasAnswered && (!currentExercise?.visualOptions || currentExercise.visualOptions.length === 0) ? (
+            {hasAnswered &&
+            (!currentExercise?.visualOptions || currentExercise.visualOptions.length === 0) &&
+            !isPronounCardExercise(currentExercise) ? (
               <div className="flex items-start gap-3 w-full sm:w-auto">
                 {isCorrect ? (
                   <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0 mt-0.5" />
